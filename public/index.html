@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grove — AI for self-agency</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #13131f; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+:root {
+  --bg:       #13131f;
+  --bg-mid:   #1a1a2e;
+  --card:     #1e2140;
+  --text:     #e4e4f0;
+  --muted:    #9090a8;
+  --border:   rgba(255,255,255,0.07);
+  --radius:   13px;
+  --font:     'Segoe UI', system-ui, -apple-system, sans-serif;
+  --sm-accent:   #7ecfc8; --sm-warm:   #e8a84c;
+  --uni-accent:  #9d84d1; --uni-warm:  #c3a6ff;
+  --ten-accent:  #4cbb7f; --ten-warm:  #8db87a;
+  --smsf-accent: #5b8dee; --smsf-warm: #93c5fd;
+  --cc-accent:   #e08c6a; --cc-warm:   #f0b86e;
+  --med-accent:  #56c4d8; --med-warm:  #7eddb0;
+  --leg-accent:  #d4847a; --leg-warm:  #f0a89c;
+  --rpl-accent:  #c4882a; --rpl-warm:  #e8c87a;
+  --ucc-accent:  #7a9db5; --ucc-warm:  #a8c4d8;
+  --green: #4cbb7f; --yellow: #f0c040;
+  --lead-color:    #7ecfc8;
+  --learn-color:   #9d84d1;
+  --protect-color: #e8a84c;
+  --relate-color:  #9090a8;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 28px 24px 60px;
+  line-height: 1.4;
+}
+
+/* HEADER */
+.header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:32px; flex-wrap:wrap; gap:10px; }
+.grove-logo { font-size:2rem; font-weight:900; letter-spacing:-1px; background:linear-gradient(135deg,#e8a84c 0%,#7ecfc8 50%,#9d84d1 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1; }
+.grove-sub { font-size:0.78rem; color:var(--muted); margin-top:5px; }
+.header-right { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.hbadge { padding:4px 11px; border-radius:20px; font-size:0.7rem; font-weight:700; background:rgba(255,255,255,0.06); color:var(--muted); border:1px solid var(--border); }
+
+/* INTRO */
+.intro { margin-bottom:32px; max-width:720px; }
+.intro-headline { font-size:1.75rem; font-weight:900; letter-spacing:-0.5px; background:linear-gradient(135deg,#7ecfc8 0%,#9d84d1 55%,#e8a84c 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1.2; margin-bottom:10px; }
+.intro-sub { font-size:0.94rem; color:var(--text); line-height:1.75; opacity:0.85; margin-bottom:8px; }
+.intro-tag { font-size:0.72rem; color:var(--muted); font-style:italic; margin-bottom:20px; }
+.intro-ctas { display:flex; gap:10px; flex-wrap:wrap; }
+.cta-btn { padding:9px 20px; border-radius:8px; font-size:0.8rem; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; transition:all 0.15s; }
+.cta-primary { background:rgba(126,207,200,0.13); border:1px solid rgba(126,207,200,0.32); color:var(--lead-color); }
+.cta-primary:hover { background:rgba(126,207,200,0.22); }
+.cta-secondary { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.11); color:var(--muted); }
+.cta-secondary:hover { background:rgba(255,255,255,0.09); color:var(--text); }
+
+/* ACCORDION LAYER */
+.layer { border-radius:var(--radius); overflow:hidden; margin-bottom:12px; border:1px solid var(--border); }
+.layer.open { border-color: rgba(255,255,255,0.12); }
+.layer-01.open { border-color:rgba(126,207,200,0.2); }
+.layer-02.open { border-color:rgba(157,132,209,0.2); }
+.layer-03.open { border-color:rgba(232,168,76,0.2); }
+.layer-04.open { border-color:rgba(144,144,168,0.15); }
+
+.layer-trigger {
+  width:100%; background:var(--card); border:none; cursor:pointer;
+  padding:18px 22px; display:flex; align-items:center; gap:16px;
+  text-align:left; color:var(--text); font-family:var(--font);
+  transition:background 0.15s;
+}
+.layer-trigger:hover { background:#252850; }
+.layer-01 .layer-trigger { background:rgba(126,207,200,0.05); }
+.layer-01.open .layer-trigger { background:rgba(126,207,200,0.07); }
+.layer-01 .layer-trigger:hover { background:rgba(126,207,200,0.1); }
+
+.layer-num { font-size:0.62rem; font-weight:700; color:var(--muted); letter-spacing:1px; opacity:0.55; min-width:22px; }
+.layer-word { font-size:1rem; font-weight:900; text-transform:uppercase; letter-spacing:0.4px; flex:1; }
+.layer-01 .layer-word { color:var(--lead-color); }
+.layer-02 .layer-word { color:var(--learn-color); }
+.layer-03 .layer-word { color:var(--protect-color); }
+.layer-04 .layer-word { color:var(--relate-color); }
+.layer-tagline { font-size:0.72rem; color:var(--muted); font-style:italic; }
+.layer-toggle { font-size:1.1rem; color:var(--muted); font-weight:300; min-width:18px; text-align:right; transition:transform 0.2s; }
+.layer.open .layer-toggle { transform:none; }
+
+.layer-body { display:none; padding:20px 22px 24px; background:var(--bg-mid); }
+.layer.open .layer-body { display:block; }
+.layer-01.open .layer-body { background:rgba(126,207,200,0.03); }
+
+/* Vault grid inside layer */
+.vault-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:0; }
+
+/* Vault card */
+.vault-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; transition:transform 0.15s,border-color 0.15s; cursor:pointer; text-decoration:none; display:block; color:inherit; }
+.vault-card:hover { transform:translateY(-2px); }
+.vault-stripe { height:4px; width:100%; }
+.vault-body { padding:16px; }
+.vault-id { font-size:0.58rem; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; margin-bottom:5px; opacity:0.65; display:flex; align-items:center; gap:5px; }
+.vault-name { font-size:1.05rem; font-weight:800; letter-spacing:-0.3px; margin-bottom:4px; line-height:1.2; }
+.vault-purpose { font-size:0.7rem; color:var(--muted); margin-bottom:12px; line-height:1.5; }
+.vault-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:12px; }
+.vstat { background:var(--bg-mid); border-radius:6px; padding:6px 7px; }
+.vstat-label { font-size:0.56rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; }
+.vstat-value { font-size:0.78rem; font-weight:700; margin-top:2px; }
+.vault-links { display:flex; gap:6px; flex-wrap:wrap; }
+.vlink { padding:5px 10px; border-radius:6px; font-size:0.66rem; font-weight:600; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); color:var(--muted); cursor:pointer; text-decoration:none; transition:all 0.15s; display:inline-block; }
+.vlink.primary { color:#fff; border-color:rgba(255,255,255,0.15); background:rgba(255,255,255,0.07); }
+.vlink.primary:hover { background:rgba(255,255,255,0.12); }
+.vlink.lock-cta { color:var(--protect-color); border-color:rgba(232,168,76,0.28); background:rgba(232,168,76,0.07); }
+
+/* Vault colours */
+.vault-sm   .vault-stripe { background:linear-gradient(90deg,var(--sm-accent),var(--sm-warm)); }
+.vault-sm   .vault-id     { color:var(--sm-warm); }
+.vault-sm   .vault-name   { color:var(--sm-accent); }
+.vault-sm   .vlink.primary { background:rgba(126,207,200,0.12); border-color:rgba(126,207,200,0.3); color:var(--sm-accent); }
+.vault-sm:hover { border-color:rgba(126,207,200,0.25); }
+
+.vault-uni  .vault-stripe { background:linear-gradient(90deg,var(--uni-accent),var(--uni-warm)); }
+.vault-uni  .vault-id     { color:var(--uni-warm); }
+.vault-uni  .vault-name   { color:var(--uni-accent); }
+.vault-uni  .vlink.primary { background:rgba(157,132,209,0.12); border-color:rgba(157,132,209,0.3); color:var(--uni-accent); }
+.vault-uni:hover { border-color:rgba(157,132,209,0.25); }
+
+.vault-ten  .vault-stripe { background:linear-gradient(90deg,var(--ten-accent),var(--ten-warm)); }
+.vault-ten  .vault-id     { color:var(--ten-warm); }
+.vault-ten  .vault-name   { color:var(--ten-accent); }
+.vault-ten:hover { border-color:rgba(76,187,127,0.25); }
+
+.vault-smsf .vault-stripe { background:linear-gradient(90deg,var(--smsf-accent),var(--smsf-warm)); }
+.vault-smsf .vault-id     { color:var(--smsf-warm); }
+.vault-smsf .vault-name   { color:var(--smsf-accent); }
+.vault-smsf:hover { border-color:rgba(91,141,238,0.25); }
+
+.vault-cc   .vault-stripe { background:linear-gradient(90deg,var(--cc-accent),var(--cc-warm)); }
+.vault-cc   .vault-id     { color:var(--cc-warm); }
+.vault-cc   .vault-name   { color:var(--cc-accent); }
+.vault-cc   .vlink.primary { background:rgba(224,140,106,0.12); border-color:rgba(224,140,106,0.3); color:var(--cc-accent); }
+.vault-cc:hover { border-color:rgba(224,140,106,0.25); }
+
+.vault-med  .vault-stripe { background:linear-gradient(90deg,var(--med-accent),var(--med-warm)); }
+.vault-med  .vault-id     { color:var(--med-warm); }
+.vault-med  .vault-name   { color:var(--med-accent); }
+.vault-med:hover { border-color:rgba(86,196,216,0.25); }
+
+.vault-leg  .vault-stripe { background:linear-gradient(90deg,var(--leg-accent),var(--leg-warm)); }
+.vault-leg  .vault-id     { color:var(--leg-warm); }
+.vault-leg  .vault-name   { color:var(--leg-accent); }
+.vault-leg  .vlink.primary { background:rgba(212,132,122,0.12); border-color:rgba(212,132,122,0.3); color:var(--leg-accent); }
+.vault-leg:hover { border-color:rgba(212,132,122,0.25); }
+
+.vault-rpl  .vault-stripe { background:linear-gradient(90deg,var(--rpl-accent),var(--rpl-warm)); }
+.vault-rpl  .vault-id     { color:var(--rpl-warm); }
+.vault-rpl  .vault-name   { color:var(--rpl-accent); }
+.vault-rpl  .vlink.primary { background:rgba(196,136,42,0.12); border-color:rgba(196,136,42,0.3); color:var(--rpl-accent); }
+.vault-rpl:hover { border-color:rgba(196,136,42,0.25); }
+
+.vault-ucc  .vault-stripe { background:linear-gradient(90deg,var(--ucc-accent),var(--ucc-warm)); }
+.vault-ucc  .vault-id     { color:var(--ucc-warm); }
+.vault-ucc  .vault-name   { color:var(--ucc-accent); }
+.vault-ucc  .vlink.primary { background:rgba(122,157,181,0.12); border-color:rgba(122,157,181,0.3); color:var(--ucc-accent); }
+.vault-ucc:hover { border-color:rgba(122,157,181,0.25); }
+
+/* DEMO PANEL (inside Layer 01) */
+.demo-divider { margin:24px 0 18px; border:none; border-top:1px solid var(--border); }
+.demo-label { font-size:0.65rem; font-weight:700; color:var(--lead-color); text-transform:uppercase; letter-spacing:1.4px; margin-bottom:12px; }
+.ai-panel { background:var(--card); border:1px solid rgba(126,207,200,0.14); border-radius:var(--radius); padding:18px; }
+.ai-panel-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:12px; gap:10px; }
+.ai-panel-title { font-size:0.85rem; font-weight:700; color:var(--lead-color); }
+.ai-panel-sub { font-size:0.68rem; color:var(--muted); margin-top:3px; }
+.ai-status { font-size:0.68rem; color:var(--muted); white-space:nowrap; }
+.ai-status.live { color:var(--green); }
+.ai-status.error { color:#e05c5c; }
+.ai-row { display:flex; gap:8px; margin-bottom:10px; }
+.ai-input { flex:1; background:var(--bg-mid); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:0.82rem; padding:9px 13px; outline:none; font-family:var(--font); transition:border-color 0.2s; }
+.ai-input:focus { border-color:var(--lead-color); }
+.ai-input::placeholder { color:var(--muted); }
+.ai-btn { background:rgba(126,207,200,0.12); border:1px solid rgba(126,207,200,0.3); border-radius:8px; color:var(--lead-color); font-size:0.78rem; font-weight:700; padding:9px 16px; cursor:pointer; transition:background 0.15s; white-space:nowrap; }
+.ai-btn:hover { background:rgba(126,207,200,0.22); }
+.ai-response { background:var(--bg-mid); border:1px solid var(--border); border-radius:8px; padding:13px; font-size:0.8rem; color:var(--text); line-height:1.65; display:none; white-space:pre-wrap; margin-bottom:10px; }
+.ai-response.visible { display:block; }
+.ai-response.loading { color:var(--muted); font-style:italic; }
+.ai-key-row { display:flex; gap:8px; align-items:center; }
+.ai-key-label { font-size:0.68rem; color:var(--muted); white-space:nowrap; }
+.ai-key-input { flex:1; background:var(--bg-mid); border:1px solid var(--border); border-radius:6px; color:var(--text); font-family:monospace; font-size:0.72rem; padding:5px 9px; outline:none; }
+.ai-key-input:focus { border-color:var(--lead-color); }
+.ai-btn-sm { background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:6px; color:var(--muted); font-size:0.68rem; padding:5px 11px; cursor:pointer; white-space:nowrap; }
+.ai-btn-sm:hover { background:rgba(255,255,255,0.09); color:var(--text); }
+
+/* PROTECTED VAULT sealed state */
+.vault-sealed-banner {
+  background:rgba(232,168,76,0.07);
+  border:1px solid rgba(232,168,76,0.2);
+  border-radius:10px;
+  padding:18px 20px;
+  margin-bottom:18px;
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+}
+.vault-sealed-lock { font-size:1.6rem; line-height:1; }
+.vault-sealed-title { font-size:0.88rem; font-weight:800; color:var(--protect-color); margin-bottom:5px; }
+.vault-sealed-body { font-size:0.76rem; color:var(--muted); line-height:1.65; }
+.vault-sealed-body em { color:var(--text); font-style:normal; }
+
+.vault-card.sealed { cursor:pointer; }
+.vault-card.sealed:hover { border-color:rgba(232,168,76,0.25); }
+
+/* COMING SOON */
+.coming-card { background:rgba(144,144,168,0.04); border:1px dashed rgba(144,144,168,0.18); border-radius:var(--radius); padding:32px; text-align:center; }
+.coming-title { font-size:0.85rem; font-weight:700; color:var(--muted); margin-bottom:8px; }
+.coming-body { font-size:0.74rem; color:var(--muted); opacity:0.6; line-height:1.7; }
+
+/* BOTTOM STRIP */
+.bottom-strip { margin-top:28px; }
+.section-label { font-size:0.62rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1.3px; margin-bottom:10px; }
+.system-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px; }
+.sys-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:10px; }
+.sys-icon { font-size:1.1rem; }
+.sys-label { font-size:0.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.7px; }
+.sys-value { font-size:0.82rem; font-weight:700; margin-top:2px; }
+.sys-value.ok { color:var(--green); }
+.sys-value.text { color:var(--text); }
+.agent-strip { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:20px; }
+.agent-pill { background:var(--card); border:1px solid var(--border); border-radius:9px; padding:9px 10px; text-align:center; }
+.agent-pill-name { font-size:0.75rem; font-weight:700; }
+.agent-pill-role { font-size:0.6rem; color:var(--muted); margin-top:2px; }
+.agent-pill-status { font-size:0.58rem; margin-top:4px; }
+.active   { color:var(--green); }
+.incoming { color:var(--yellow); }
+
+/* LOCK MODAL */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(3px); z-index:1000; align-items:center; justify-content:center; }
+.modal-overlay.visible { display:flex; }
+.modal-box { background:#1e2140; border:1px solid rgba(232,168,76,0.3); border-radius:16px; padding:36px 40px; max-width:440px; width:90%; text-align:center; }
+.modal-lock { font-size:2.2rem; margin-bottom:12px; }
+.modal-title { font-size:1.05rem; font-weight:800; color:var(--protect-color); margin-bottom:11px; }
+.modal-body { font-size:0.8rem; color:var(--text); line-height:1.75; opacity:0.85; margin-bottom:22px; }
+.modal-close { padding:9px 26px; border-radius:8px; background:rgba(232,168,76,0.12); border:1px solid rgba(232,168,76,0.3); color:var(--protect-color); font-size:0.8rem; font-weight:700; cursor:pointer; transition:background 0.15s; }
+.modal-close:hover { background:rgba(232,168,76,0.22); }
+
+/* FOOTER */
+.footer { text-align:center; font-size:0.65rem; color:var(--muted); padding-top:14px; border-top:1px solid var(--border); line-height:1.9; }
+
+/* RESPONSIVE */
+@media (max-width:860px) {
+  .vault-grid { grid-template-columns:repeat(2,1fr); }
+  .system-row { grid-template-columns:repeat(2,1fr); }
+  .agent-strip { grid-template-columns:repeat(3,1fr); }
+}
+@media (max-width:560px) {
+  .vault-grid { grid-template-columns:1fr; }
+  .agent-strip { grid-template-columns:repeat(2,1fr); }
+  .layer-tagline { display:none; }
+  .intro-headline { font-size:1.35rem; }
+}
+@media print { .modal-overlay { display:none !important; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="grove-logo">Grove</div>
+    <div class="grove-sub">AI for self-agency &nbsp;·&nbsp; <span id="header-date"></span></div>
+  </div>
+  <div class="header-right">
+    <span class="hbadge">Grove is live</span>
+    <span class="hbadge">Human gate at every step</span>
+    <span class="hbadge">XPRIZE 2026</span>
+  </div>
+</div>
+
+<!-- INTRO -->
+<div class="intro">
+  <div class="intro-headline">Grove — AI for self-agency.</div>
+  <div class="intro-sub">Lead your life. Learn, protect, and relate — with AI beside you, not above you.<br>Your information stays with you.</div>
+  <div class="intro-tag">The sovereign, privacy-first life OS that scales because your data never moves.</div>
+  <div class="intro-ctas">
+    <a class="cta-btn cta-primary" href="#layer-01" onclick="openLayer('01'); return false;">Start with Lead Your Life ↓</a>
+    <a class="cta-btn cta-secondary" href="mailto:bilney@galwayfarmhub.com">Request an XPRIZE pilot</a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- LAYER 01 — LEAD YOUR LIFE (open) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="layer layer-01 open" id="layer-01">
+  <button class="layer-trigger" onclick="toggleLayer('01')" aria-expanded="true">
+    <span class="layer-num">01</span>
+    <span class="layer-word">Lead Your Life</span>
+    <span class="layer-tagline">I lead. — Person leads.</span>
+    <span class="layer-toggle" id="toggle-01">−</span>
+  </button>
+  <div class="layer-body" id="body-01">
+
+    <div class="vault-grid">
+
+      <div class="vault-card vault-sm" onclick="window.location='grove_master_dashboard.html'">
+        <div class="vault-stripe"></div>
+        <div class="vault-body">
+          <div class="vault-id">Vault 2000</div>
+          <div class="vault-name">Smart Meals</div>
+          <div class="vault-purpose">Health-first, source-neutral, sovereign AI for your household · Gemini-powered · live demo</div>
+          <div class="vault-stats">
+            <div class="vstat"><div class="vstat-label">Phase</div><div class="vstat-value" style="color:#4cbb7f">P0–P2 Live</div></div>
+            <div class="vstat"><div class="vstat-label">Recipes</div><div class="vstat-value" style="color:#7ecfc8">70</div></div>
+            <div class="vstat"><div class="vstat-label">AI</div><div class="vstat-value" style="color:#e8a84c">Gemini</div></div>
+          </div>
+          <div class="vault-links">
+            <a class="vlink primary" href="grove_master_dashboard.html">Live Demo ↗</a>
+            <a class="vlink" href="obsidian://open?vault=2000_Smart-Meals&file=DASHBOARD__2026-04-07">Obsidian</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vault-card vault-cc" onclick="window.location='concierge_dashboard.html'">
+        <div class="vault-stripe"></div>
+        <div class="vault-body">
+          <div class="vault-id">Vault 990</div>
+          <div class="vault-name">Community Concierge</div>
+          <div class="vault-purpose">Human-centred care · anti-isolation · people do not disappear inside functioning institutions</div>
+          <div class="vault-stats">
+            <div class="vstat"><div class="vstat-label">Creed</div><div class="vstat-value" style="color:#e08c6a">Active</div></div>
+            <div class="vstat"><div class="vstat-label">Protocols</div><div class="vstat-value" style="color:#f0b86e">v2.4</div></div>
+            <div class="vstat"><div class="vstat-label">Dashboard</div><div class="vstat-value" style="color:#4cbb7f">✓ Live</div></div>
+          </div>
+          <div class="vault-links">
+            <a class="vlink primary" href="concierge_dashboard.html">Dashboard ↗</a>
+            <a class="vlink" href="obsidian://open?vault=990__Community-Concierge">Obsidian</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vault-card" style="border-top:3px solid #7ecfc8;" onclick="window.location='grove_system_map.html'">
+        <div class="vault-stripe" style="background:linear-gradient(90deg,#7ecfc8,#e8a84c)"></div>
+        <div class="vault-body">
+          <div class="vault-id">Grove</div>
+          <div class="vault-name" style="color:#7ecfc8">System Map</div>
+          <div class="vault-purpose">Plain-English view of the whole system · tools · protocols · ensemble · road to the USA</div>
+          <div class="vault-stats">
+            <div class="vstat"><div class="vstat-label">Tools</div><div class="vstat-value" style="color:#7ecfc8">12 built</div></div>
+            <div class="vstat"><div class="vstat-label">Protocols</div><div class="vstat-value" style="color:#e8a84c">8 active</div></div>
+            <div class="vstat"><div class="vstat-label">XPRIZE</div><div class="vstat-value" style="color:#6db87a">68 days</div></div>
+          </div>
+          <div class="vault-links">
+            <a class="vlink primary" href="grove_system_map.html">Open Map ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vault-card vault-leg" onclick="window.location='legacy_care_dashboard.html'">
+        <div class="vault-stripe"></div>
+        <div class="vault-body">
+          <div class="vault-id">Vault 2200</div>
+          <div class="vault-name">Legacy Care · Eldership</div>
+          <div class="vault-purpose">Wisdom and continuity · elder care stewardship · family legacy · dignity in ageing</div>
+          <div class="vault-stats">
+            <div class="vstat"><div class="vstat-label">Focus</div><div class="vstat-value" style="color:#d4847a">Eldership</div></div>
+            <div class="vstat"><div class="vstat-label">Legacy</div><div class="vstat-value" style="color:#f0a89c">Active</div></div>
+            <div class="vstat"><div class="vstat-label">Dashboard</div><div class="vstat-value" style="color:#4cbb7f">✓ Live</div></div>
+          </div>
+          <div class="vault-links">
+            <a class="vlink primary" href="legacy_care_dashboard.html">Dashboard ↗</a>
+            <a class="vlink" href="obsidian://open?vault=2200_Legacy-Care_Eldership">Obsidian</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Gemini demo embedded in Layer 01 -->
+    <hr class="demo-divider">
+    <div class="demo-label">Grove Insight Engine — Live · Gemini 2.0 Flash</div>
+    <div class="ai-panel">
+      <div class="ai-panel-header">
+        <div>
+          <div class="ai-panel-title">⚡ Ask Grove</div>
+          <div class="ai-panel-sub">Sovereign by design — intelligence comes to the data, never the other way around</div>
+        </div>
+        <div class="ai-status" id="ai-status">○ Enter API key to activate</div>
+      </div>
+      <div class="ai-row">
+        <input class="ai-input" id="ai-query" type="text"
+          placeholder="Ask Grove anything — health, compliance, sovereignty, meals…"
+          onkeydown="if(event.key==='Enter') askGrove()">
+        <button class="ai-btn" onclick="askGrove()">Ask</button>
+      </div>
+      <div class="ai-response" id="ai-response"></div>
+      <div class="ai-key-row">
+        <span class="ai-key-label">Gemini API Key:</span>
+        <input class="ai-key-input" id="gemini-key" type="password" placeholder="AIza…" onchange="saveGeminiKey()">
+        <button class="ai-btn-sm" onclick="saveGeminiKey()">Save Key</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- LAYER 02 — LEARNING & LEGACY (closed) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="layer layer-02" id="layer-02">
+  <button class="layer-trigger" onclick="toggleLayer('02')" aria-expanded="false">
+    <span class="layer-num">02</span>
+    <span class="layer-word">Learning &amp; Legacy</span>
+    <span class="layer-tagline">I learn. — Build what lasts.</span>
+    <span class="layer-toggle" id="toggle-02">+</span>
+  </button>
+  <div class="layer-body" id="body-02">
+    <div class="vault-grid">
+
+      <div class="vault-card vault-uni">
+        <div class="vault-stripe"></div>
+        <div class="vault-body">
+          <div class="vault-id">Vault 4000</div>
+          <div class="vault-name">University Stack</div>
+          <div class="vault-purpose">Comet Standard courses · 38+ nodes · HLT54121 nursing &amp; health compliance · 30–40% dropout prevention</div>
+          <div class="vault-stats">
+            <div class="vstat"><div class="vstat-label">Nodes</div><div class="vstat-value" style="color:#9d84d1">38+</div></div>
+            <div class="vstat"><div class="vstat-label">Domain</div><div class="vstat-value" style="color:#c3a6ff">Nursing</div></div>
+            <div class="vstat"><div class="vstat-label">Framework</div><div class="vstat-value" style="color:#9d84d1">v2.5</div></div>
+          </div>
+          <div class="vault-links">
+            <span class="vlink primary" style="opacity:0.5;cursor:default">Sovereign Local</span>
+            <a class="vlink" href="obsidian://open?vault=4000_University_Stack&file=_Project-Brief">Brief</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vault-card vault-ucc" onclick="window.location='ucc_dashboard.html'">
+        <div class="vault-stripe"></div>
+        <div class="vault-body">
+          <div class="vault-id">Vault 001</div>
+          <div class="vault-name">Home Signature · Sovereign</div>
+          <div class="vault-purpose">Sovereign standing in your own home · home-based identity anchors · institutional defense</div>
+          <div class="vault-stats">
+            <div class="vstat"><div class="vstat-label">Standing</div><div class="vstat-value" style="color:#7a9db5">Sovereign</div></div>
+            <div class="vstat"><div class="vstat-label">Access</div><div class="vstat-value" style="color:#a8c4d8">Always</div></div>
+            <div class="vstat"><div class="vstat-label">Dashboard</div><div class="vstat-value" style="color:#4cbb7f">✓ Live</div></div>
+          </div>
+          <div class="vault-links">
+            <a class="vlink primary" href="ucc_dashboard.html">Dashboard ↗</a>
+            <a class="vlink" href="obsidian://open?vault=001_UCC_Section_8_Sovereign">Obsidian</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vault-card vault-rpl" onclick="window.location='rpl_dashboard.html'">
+        <div class="vault-stripe"></div>
+        <div class="vault-body">
+          <div class="vault-id">Vault 200</div>
+          <div class="vault-name">Rocky Point Ledger</div>
+          <div class="vault-purpose">Institutional navigation · negotiating difficult situations between individuals and government or corporate bodies</div>
+          <div class="vault-stats">
+            <div class="vstat"><div class="vstat-label">Scope</div><div class="vstat-value" style="color:#c4882a">Institutional</div></div>
+            <div class="vstat"><div class="vstat-label">Mode</div><div class="vstat-value" style="color:#e8c87a">Sovereign</div></div>
+            <div class="vstat"><div class="vstat-label">Dashboard</div><div class="vstat-value" style="color:#4cbb7f">✓ Live</div></div>
+          </div>
+          <div class="vault-links">
+            <a class="vlink primary" href="rpl_dashboard.html">Dashboard ↗</a>
+            <a class="vlink" href="obsidian://open?vault=200_Rocky_Point_Ledg-r">Obsidian</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- LAYER 03 — PROTECTED VAULT (closed) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="layer layer-03" id="layer-03">
+  <button class="layer-trigger" onclick="toggleLayer('03')" aria-expanded="false">
+    <span class="layer-num">03</span>
+    <span class="layer-word">Protected Vault</span>
+    <span class="layer-tagline">I protect. — The data lives with you.</span>
+    <span class="layer-toggle" id="toggle-03">+</span>
+  </button>
+  <div class="layer-body" id="body-03">
+
+    <div class="vault-sealed-banner">
+      <div class="vault-sealed-lock">🔒</div>
+      <div>
+        <div class="vault-sealed-title">This data lives with you.</div>
+        <div class="vault-sealed-body">
+          Grove protects what matters most. Your vault keeps sensitive records encrypted and under your control.
+          You decide who can see what. <em>The intelligence comes to the data. The data never moves.</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="vault-grid">
+
+      <div class="vault-card vault-smsf sealed" onclick="openLock('SMSF Sentinel')">
+        <div class="vault-stripe"></div>
+        <div class="vault-body">
+          <div class="vault-id"><span>Vault 600</span><span style="font-size:0.7rem">🔒</span></div>
+          <div class="vault-name">SMSF Sentinel</div>
+          <div class="vault-purpose">Self-managed super fund · financial stewardship · watchful compliance · red line exposure</div>
+          <div class="vault-stats">
+            <div class="vstat"><div class="vstat-label">Fund</div><div class="vstat-value" style="color:#5b8dee">SMSF</div></div>
+            <div class="vstat"><div class="vstat-label">FY</div><div class="vstat-value" style="color:#93c5fd">2025</div></div>
+            <div class="vstat"><div class="vstat-label">Privacy</div><div class="vstat-value" style="color:#e8a84c">Protected</div></div>
+          </div>
+          <div class="vault-links"><span class="vlink lock-cta">This data lives with you →</span></div>
+        </div>
+      </div>
+
+      <div class="vault-card vault-ten sealed" onclick="openLock('Tenancy &amp; Landlord')">
+        <div class="vault-stripe"></div>
+        <div class="vault-body">
+          <div class="vault-id"><span>Vault 399</span><span style="font-size:0.7rem">🔒</span></div>
+          <div class="vault-name">Tenancy &amp; Landlord</div>
+          <div class="vault-purpose">Property stewardship · rental intelligence · receipts · compliance · tenant relations</div>
+          <div class="vault-stats">
+            <div class="vstat"><div class="vstat-label">Properties</div><div class="vstat-value" style="color:#4cbb7f">Active</div></div>
+            <div class="vstat"><div class="vstat-label">Receipts</div><div class="vstat-value" style="color:#8db87a">Tracked</div></div>
+            <div class="vstat"><div class="vstat-label">Privacy</div><div class="vstat-value" style="color:#e8a84c">Protected</div></div>
+          </div>
+          <div class="vault-links"><span class="vlink lock-cta">This data lives with you →</span></div>
+        </div>
+      </div>
+
+      <div class="vault-card vault-med sealed" onclick="openLock('Maya Medical')">
+        <div class="vault-stripe"></div>
+        <div class="vault-body">
+          <div class="vault-id"><span>Vault 2100</span><span style="font-size:0.7rem">🔒</span></div>
+          <div class="vault-name">Maya Medical</div>
+          <div class="vault-purpose">Medical records · health intelligence · clinical guardrails · WHODAS · care coordination</div>
+          <div class="vault-stats">
+            <div class="vstat"><div class="vstat-label">Patient</div><div class="vstat-value" style="color:#56c4d8">Maya</div></div>
+            <div class="vstat"><div class="vstat-label">Records</div><div class="vstat-value" style="color:#7eddb0">Active</div></div>
+            <div class="vstat"><div class="vstat-label">Privacy</div><div class="vstat-value" style="color:#e8a84c">Protected</div></div>
+          </div>
+          <div class="vault-links"><span class="vlink lock-cta">This data lives with you →</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- LAYER 04 — COMMUNITY AROUND YOU (closed) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="layer layer-04" id="layer-04">
+  <button class="layer-trigger" onclick="toggleLayer('04')" aria-expanded="false">
+    <span class="layer-num">04</span>
+    <span class="layer-word">Community Around You</span>
+    <span class="layer-tagline">I relate. — Community responds.</span>
+    <span class="layer-toggle" id="toggle-04">+</span>
+  </button>
+  <div class="layer-body" id="body-04">
+    <div class="coming-card">
+      <div class="coming-title">Coming — the Relating layer</div>
+      <div class="coming-body">
+        This pillar connects sovereign individuals to their community.<br>
+        Local networks, shared stewardship, trusted circles.<br><br>
+        <em>Person leads. AI supports. Community responds.</em>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM: SYSTEM + AGENTS -->
+<div class="bottom-strip">
+
+  <div class="section-label" style="margin-top:8px">System Status</div>
+  <div class="system-row">
+    <div class="sys-card"><span class="sys-icon">🌐</span><div><div class="sys-label">Grove</div><div class="sys-value ok">Live · Firebase CDN</div></div></div>
+    <div class="sys-card"><span class="sys-icon">🧠</span><div><div class="sys-label">KODI</div><div class="sys-value ok">Active · All vaults</div></div></div>
+    <div class="sys-card"><span class="sys-icon">🔍</span><div><div class="sys-label">MIYO</div><div class="sys-value ok">Active · Semantic search</div></div></div>
+    <div class="sys-card"><span class="sys-icon">📅</span><div><div class="sys-label">Session</div><div class="sys-value text" id="session-date"></div></div></div>
+  </div>
+
+  <div class="section-label">Grove Agent Stack</div>
+  <div class="agent-strip">
+    <div class="agent-pill"><div class="agent-pill-name">KODI</div><div class="agent-pill-role">Vault-native · guardian</div><div class="agent-pill-status active">● Active</div></div>
+    <div class="agent-pill"><div class="agent-pill-name">MIYO</div><div class="agent-pill-role">Semantic search · MCP</div><div class="agent-pill-status active">● Active</div></div>
+    <div class="agent-pill"><div class="agent-pill-name">Tiro</div><div class="agent-pill-role">Firebase ops · Gemini 3.5</div><div class="agent-pill-status active">● Active</div></div>
+    <div class="agent-pill"><div class="agent-pill-name">EMAD II</div><div class="agent-pill-role">Research · XPRIZE</div><div class="agent-pill-status active">● Active</div></div>
+    <div class="agent-pill"><div class="agent-pill-name">Otto</div><div class="agent-pill-role">Adversarial audit · Raycast</div><div class="agent-pill-status active">● Active</div></div>
+    <div class="agent-pill"><div class="agent-pill-name">Claudia</div><div class="agent-pill-role">Build · code · Claude Code</div><div class="agent-pill-status active">● Active</div></div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Grove &nbsp;·&nbsp; AI for self-agency &nbsp;·&nbsp; Built by Gregg Bilney + Claude Code &nbsp;·&nbsp; <span id="footer-date"></span><br>
+  <span style="opacity:0.5">Human gate at every step · Every agent · Every vault · Every decision · Your data never moves</span>
+</div>
+
+<!-- LOCK MODAL -->
+<div class="modal-overlay" id="lock-modal" onclick="closeLock(event)">
+  <div class="modal-box">
+    <div class="modal-lock">🔒</div>
+    <div class="modal-title" id="modal-vault-name">This data lives with you.</div>
+    <div class="modal-body">
+      Grove protects what matters most. Your vault keeps sensitive records encrypted and under your control. You decide who can see what, and you can revoke access at any time.<br><br>
+      <em style="color:var(--muted)">The intelligence comes to the data. The data never moves.</em>
+    </div>
+    <button class="modal-close" onclick="closeLock()">Understood</button>
+  </div>
+</div>
+
+<script>
+// Dates
+const _ds = new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+document.getElementById('footer-date').textContent  = _ds;
+document.getElementById('session-date').textContent = _ds;
+document.getElementById('header-date').textContent  = _ds;
+
+// Accordion
+function toggleLayer(id) {
+  const layer  = document.getElementById('layer-' + id);
+  const toggle = document.getElementById('toggle-' + id);
+  const isOpen = layer.classList.contains('open');
+  layer.classList.toggle('open', !isOpen);
+  toggle.textContent = isOpen ? '+' : '−';
+  layer.querySelector('.layer-trigger').setAttribute('aria-expanded', String(!isOpen));
+}
+function openLayer(id) {
+  const layer  = document.getElementById('layer-' + id);
+  const toggle = document.getElementById('toggle-' + id);
+  if (!layer.classList.contains('open')) {
+    layer.classList.add('open');
+    toggle.textContent = '−';
+    layer.querySelector('.layer-trigger').setAttribute('aria-expanded', 'true');
+  }
+  setTimeout(() => layer.scrollIntoView({behavior:'smooth', block:'start'}), 60);
+}
+
+// Lock modal
+function openLock(name) {
+  document.getElementById('modal-vault-name').textContent = name + ' — This data lives with you.';
+  document.getElementById('lock-modal').classList.add('visible');
+}
+function closeLock(e) {
+  if (!e || e.target === document.getElementById('lock-modal')) {
+    document.getElementById('lock-modal').classList.remove('visible');
+  }
+}
+
+// Gemini
+const GROVE_PROMPT = `You are Grove's AI intelligence layer — precise, sovereign, trustworthy.
+Grove covers: sovereign local data architecture, health-first meal intelligence, nursing & aged-care education, SMSF financial stewardship, tenancy compliance, and AI-native regulated workflows.
+Respond concisely and practically. Never fabricate citations or statistics.`;
+
+function saveGeminiKey() {
+  const k = document.getElementById('gemini-key').value.trim();
+  if (!k) return;
+  localStorage.setItem('grove_gemini_key', k);
+  setStatus('live');
+  showToast('Gemini key saved');
+}
+function loadGeminiKey() {
+  const k = localStorage.getItem('grove_gemini_key') || '';
+  if (k) { document.getElementById('gemini-key').value = k; setStatus('live'); }
+}
+function setStatus(s) {
+  const el = document.getElementById('ai-status');
+  const map = {
+    live:     ['● Live — Gemini 2.0 Flash', 'ai-status live'],
+    thinking: ['◌ Thinking…',               'ai-status'],
+    error:    ['⚠ API error — check key',   'ai-status error'],
+    off:      ['○ Enter API key to activate','ai-status'],
+  };
+  [el.textContent, el.className] = map[s] || map.off;
+}
+async function askGrove() {
+  const key   = localStorage.getItem('grove_gemini_key');
+  const query = document.getElementById('ai-query').value.trim();
+  const resp  = document.getElementById('ai-response');
+  if (!key)   { resp.className='ai-response visible loading'; resp.textContent='Enter your Gemini API key below, then click Save Key.'; return; }
+  if (!query) return;
+  resp.className='ai-response visible loading'; resp.textContent='Grove is thinking…'; setStatus('thinking');
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
+      { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ system_instruction:{parts:[{text:GROVE_PROMPT}]}, contents:[{role:'user',parts:[{text:query}]}] }) }
+    );
+    if (!res.ok) { const e=await res.json().catch(()=>({})); throw new Error(e.error?.message||`HTTP ${res.status}`); }
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error('Empty response.');
+    resp.className='ai-response visible'; resp.textContent=text;
+    document.getElementById('ai-query').value=''; setStatus('live');
+  } catch(e) {
+    resp.className='ai-response visible loading'; resp.textContent=`⚠ ${e.message}`; setStatus('error');
+  }
+}
+function showToast(msg) {
+  let t = document.getElementById('grove-toast');
+  if (!t) { t=document.createElement('div'); t.id='grove-toast'; t.style.cssText='position:fixed;bottom:22px;right:22px;background:#1e2140;border:1px solid #7ecfc8;border-radius:8px;padding:10px 16px;font-size:0.8rem;color:#e4e4f0;z-index:9999;transition:opacity 0.3s'; document.body.appendChild(t); }
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._t); t._t=setTimeout(()=>{t.style.opacity='0'},2600);
+}
+loadGeminiKey();
+</script>
+</body>
+</html>

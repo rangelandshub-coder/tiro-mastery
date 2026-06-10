@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legacy Care & Eldership — Hearth</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: #13131f;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@page { size: A4 landscape; margin: 8mm; }
+@media print {
+  body { padding: 10px; }
+  .card { break-inside: avoid; }
+  .sovereign-road { break-inside: avoid; }
+}
+
+:root {
+  --bg-primary:    #13131f;
+  --bg-secondary:  #1a1a2e;
+  --bg-card:       #1e2140;
+  --bg-card-hover: #252850;
+  --text-primary:  #e4e4f0;
+  --text-secondary:#9090a8;
+  --accent:        #d4847a;
+  --accent2:       #f0a89c;
+  --accent-rgb:    212,132,122;
+  --green:         #4cbb7f;
+  --green-bg:      rgba(76,187,127,0.12);
+  --yellow:        #f0c040;
+  --yellow-bg:     rgba(240,192,64,0.12);
+  --red:           #e05c5c;
+  --red-bg:        rgba(224,92,92,0.12);
+  --rose:          #d4847a;
+  --rose-bg:       rgba(212,132,122,0.10);
+  --blush:         #f0a89c;
+  --border:        rgba(255,255,255,0.07);
+  --shadow:        0 4px 24px rgba(0,0,0,0.5);
+  --radius:        12px;
+  --font:          'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.4;
+}
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header-left h1 {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+.header-left .subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+.header-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: var(--font);
+  transition: all 0.18s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn:hover { background: var(--bg-card-hover); border-color: var(--accent); color: var(--accent); }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+
+/* ── CHARTER BANNER ── */
+.charter {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.charter-pillars {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.pillar {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  flex: 1;
+  min-width: 160px;
+}
+.pillar-icon { font-size: 1.3rem; margin-bottom: 6px; }
+.pillar-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+.pillar-desc {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ── MAIN GRID ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.card-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 10px 0;
+}
+
+/* ── PROTOCOL LIST ── */
+.protocol-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.protocol-item:last-child { border-bottom: none; }
+.protocol-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.protocol-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+.protocol-desc {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.protocol-link {
+  font-size: 0.68rem;
+  color: var(--accent);
+  text-decoration: none;
+  margin-top: 3px;
+  display: inline-block;
+}
+.protocol-link:hover { color: var(--accent2); }
+
+/* ── STATUS BADGE ── */
+.status-badge {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-left: 6px;
+}
+.badge-active  { background: var(--rose-bg);   color: var(--rose); border: 1px solid rgba(212,132,122,0.3); }
+.badge-watch   { background: var(--yellow-bg); color: var(--yellow); }
+.badge-ok      { background: var(--green-bg);  color: var(--green); }
+.badge-bridge  { background: rgba(144,144,168,0.12); color: var(--text-secondary); }
+
+/* ── METRIC ROW ── */
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 7px;
+  font-size: 0.78rem;
+}
+.metric-label { color: var(--text-secondary); }
+.metric-value { font-weight: 700; }
+.mv-rose   { color: var(--rose); }
+.mv-green  { color: var(--green); }
+.mv-yellow { color: var(--yellow); }
+.mv-muted  { color: var(--text-secondary); }
+
+/* ── VAULT BRIDGE ── */
+.bridge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.bridge-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  text-decoration: none;
+  transition: all 0.18s;
+  display: block;
+}
+.bridge-card:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+.bridge-vault {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+.bridge-role {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ── SOVEREIGN ROAD ── */
+.sovereign-road {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-top: 14px;
+}
+.road-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.road-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.road-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  flex: 1;
+}
+.road-reset {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.15s;
+}
+.road-reset:hover { border-color: var(--accent); color: var(--accent); }
+.road-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+.road-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.road-step:hover { border-color: rgba(212,132,122,0.4); background: var(--bg-card-hover); }
+.road-step.active { border-color: var(--accent); background: rgba(var(--accent-rgb),0.07); }
+.road-step.complete { opacity: 0.5; cursor: default; }
+.road-step.complete:hover { border-color: var(--border); background: var(--bg-card); }
+.road-step.locked { opacity: 0.35; cursor: pointer; }
+.step-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.step-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+.road-step.complete .step-name { text-decoration: line-through; color: var(--text-secondary); }
+.step-desc { font-size: 0.68rem; color: var(--text-secondary); line-height: 1.4; }
+
+/* ── FOOTER ── */
+.footer {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  body { padding: 12px; }
+  .header { flex-direction: column; }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>🌿 Legacy Care & Eldership</h1>
+    <div class="subtitle">The Hearth &nbsp;·&nbsp; Agency, Vitality & Custodianship &nbsp;·&nbsp; <span id="current-date"></span></div>
+  </div>
+  <div class="header-right">
+    <a class="btn" href="obsidian://open?vault=2200_Legacy-Care_Eldership&file=01_Charter__Self-Reclamation" target="_blank">📜 Charter</a>
+    <a class="btn" href="obsidian://open?vault=2200_Legacy-Care_Eldership&file=05_Sovereignty_Capital/Capital-to-Care_Bridge" target="_blank">🌉 Capital Bridge</a>
+    <button class="btn" onclick="window.print()">📄 Export</button>
+  </div>
+</div>
+
+<!-- CHARTER PILLARS -->
+<div class="section-label">Self-Reclamation Charter — Three Pillars</div>
+<div class="charter">
+  <div class="charter-pillars">
+    <div class="pillar">
+      <div class="pillar-icon">⚙️</div>
+      <div class="pillar-name">Agency</div>
+      <div class="pillar-desc">Pre-built frameworks reduce decision fatigue for those with energy or cognitive deficits. Structure restores control.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🔥</div>
+      <div class="pillar-name">Vitality</div>
+      <div class="pillar-desc">Anti-inflammatory nutrition, heart focus, energy conservation. Home environmental health as active practice.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🫂</div>
+      <div class="pillar-name">Bonding</div>
+      <div class="pillar-desc">Protected time for family creed and belonging. Solitude honoured; loneliness guarded against.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main-grid">
+
+  <!-- LEFT: PROTOCOLS -->
+  <div style="display:flex;flex-direction:column;gap:14px;">
+
+    <div class="card">
+      <div class="card-title">Active Protocols</div>
+
+      <div class="protocol-item">
+        <div class="protocol-icon">🌿</div>
+        <div>
+          <div class="protocol-name">Vitality & Energy Support <span class="status-badge badge-active">Active</span></div>
+          <div class="protocol-desc">Anti-inflammatory 4-day rotation. Heart health focus. Set-and-forget meal prioritisation for low-energy days.</div>
+          <a class="protocol-link" href="obsidian://open?vault=2200_Legacy-Care_Eldership&file=Vitality%20%26%20Energy%20Support%20Protocol">→ Open protocol</a>
+        </div>
+      </div>
+
+      <div class="protocol-item">
+        <div class="protocol-icon">🧠</div>
+        <div>
+          <div class="protocol-name">Deficit Support — Meal Care Logic <span class="status-badge badge-active">Active</span></div>
+          <div class="protocol-desc">Structured meal-care logic for cognitive and energy deficits. Bridges to Smart Meals P0–P4 templates.</div>
+          <a class="protocol-link" href="obsidian://open?vault=2200_Legacy-Care_Eldership&file=02_Deficit_Support_Library/Template_DEFICIT-Meal-Care-Logic">→ Open template</a>
+        </div>
+      </div>
+
+      <div class="protocol-item">
+        <div class="protocol-icon">🕯️</div>
+        <div>
+          <div class="protocol-name">Solitude vs. Loneliness <span class="status-badge badge-watch">Monitor</span></div>
+          <div class="protocol-desc">Distinguishing healthy solitude from harmful isolation. Triggers: withdrawal, appetite change, reduced communication.</div>
+          <a class="protocol-link" href="obsidian://open?vault=2200_Legacy-Care_Eldership&file=Solitude%20vs.%20Loneliness%20Protocol**">→ Open protocol</a>
+        </div>
+      </div>
+
+      <div class="protocol-item">
+        <div class="protocol-icon">📚</div>
+        <div>
+          <div class="protocol-name">Lore of Eldership <span class="status-badge badge-bridge">Foundation</span></div>
+          <div class="protocol-desc">Aboriginal custodianship framework. Elders as living libraries — knowledge transmission, intergenerational solidarity.</div>
+          <a class="protocol-link" href="obsidian://open?vault=2200_Legacy-Care_Eldership&file=Lore-of-Eldership-The-2200-Bridge">→ Open lore</a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- RIGHT: CAPITAL BRIDGE + STATUS -->
+  <div style="display:flex;flex-direction:column;gap:14px;">
+
+    <div class="card">
+      <div class="card-title">Capital-to-Care Bridge</div>
+      <div class="metric-row">
+        <span class="metric-label">SMSF (600)</span>
+        <span class="metric-value mv-rose">Health services</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">NDIS (990)</span>
+        <span class="metric-value mv-yellow">If applicable — monitor</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Private health</span>
+        <span class="metric-value mv-muted">Medical appointments</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Allied health</span>
+        <span class="metric-value mv-muted">Physio, OT, nursing</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Home modifications</span>
+        <span class="metric-value mv-muted">Mobility, safety, comfort</span>
+      </div>
+      <hr class="divider">
+      <div style="font-size:0.68rem;color:var(--text-secondary);line-height:1.6;">
+        Review quarterly with financial advisor.<br>
+        Track all health expenses for tax purposes.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">NDIS Watch</div>
+      <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.7;">
+        <strong style="color:var(--text-primary)">Growth target:</strong> 2% (from ~10%)<br>
+        <strong style="color:var(--text-primary)">Risk cohort:</strong> Psychosocial disability<br>
+        <strong style="color:var(--text-primary)">Evidence rule:</strong> Build continuously, not at review<br>
+        <strong style="color:var(--text-primary)">WHODAS:</strong> Functional evidence — document under pressure<br>
+        <strong style="color:var(--text-primary)">Bridge:</strong> Maya Medical ↔ Concierge
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- VAULT BRIDGE -->
+<div class="section-label">Connected Vaults</div>
+<div class="bridge-grid">
+  <a class="bridge-card" href="obsidian://open?vault=2000_Smart-Meals" target="_blank">
+    <div class="bridge-vault">🍽 2000 Smart Meals</div>
+    <div class="bridge-role">Anti-inflammatory rotation. Deficit meal logic. P0–P4 templates feed into care protocols.</div>
+  </a>
+  <a class="bridge-card" href="obsidian://open?vault=2100_Maya-Medical" target="_blank">
+    <div class="bridge-vault">🏥 2100 Maya Medical</div>
+    <div class="bridge-role">Clinical protocols. Heart sovereignty. WHODAS evidence. NDIS functional documentation.</div>
+  </a>
+  <a class="bridge-card" href="obsidian://open?vault=600_SMSF_Sentinel_Advisory" target="_blank">
+    <div class="bridge-vault">💼 600 SMSF Sentinel</div>
+    <div class="bridge-role">Funding source for health and care services. Capital-to-Care bridge primary lever.</div>
+  </a>
+  <a class="bridge-card" href="obsidian://open?vault=990__Community-Concierge" target="_blank">
+    <div class="bridge-vault">🤝 990 Concierge</div>
+    <div class="bridge-role">NDIS navigation, community supports, service access. Shares NDIS bridge with Maya Medical.</div>
+  </a>
+</div>
+
+<!-- SOVEREIGN ROAD -->
+<div class="sovereign-road">
+  <div class="road-header">
+    <span class="road-title">◈ Sovereign Road</span>
+    <span class="road-subtitle">Hold the hearth. Tend the lattice.</span>
+    <button class="road-reset" onclick="resetRoad()">↺ New session</button>
+  </div>
+  <div class="road-steps" id="roadSteps"></div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Legacy Care & Eldership — The Hearth &nbsp;·&nbsp;
+  Agency, Vitality, Relating &nbsp;·&nbsp;
+  Human gate at every step &nbsp;·&nbsp;
+  Built by Claudie · Custodian: Gregg
+</div>
+
+<script>
+// ── DATE ──────────────────────────────────────────────────────────────
+const now = new Date();
+document.getElementById('current-date').textContent =
+  now.toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+// ── SOVEREIGN ROAD ────────────────────────────────────────────────────
+const VAULT_ID = 'legacy_2200';
+const ROAD_STEPS = [
+  { icon: '🔒', name: 'Privacy Audit',      desc: 'Confirm sensitive care details protected — names, diagnoses, financials' },
+  { icon: '🌿', name: 'Vitality Check',     desc: 'Energy, appetite, sleep — how is the person today?' },
+  { icon: '🧠', name: 'Protocol Review',    desc: 'Any active protocols needing attention — deficits, solitude signals?' },
+  { icon: '💼', name: 'Capital Review',     desc: 'SMSF, NDIS, private health — funding sources current?' },
+  { icon: '🫂', name: 'Family Bonds',       desc: 'Feast scheduled? Connection maintained? Loneliness triggers present?' },
+  { icon: '🤖', name: 'Brief Agents',       desc: 'Update KODI / Maya / Concierge as needed — evidence log current?' },
+  { icon: '→',  name: 'Next Action',        desc: 'What does this person need most before the next session?' }
+];
+
+function getRoadKey() {
+  return 'sovereign_road_' + VAULT_ID + '_' + new Date().toISOString().slice(0, 10);
+}
+function getState() {
+  const s = localStorage.getItem(getRoadKey());
+  return s ? JSON.parse(s) : ROAD_STEPS.map(() => false);
+}
+function saveState(s) { localStorage.setItem(getRoadKey(), JSON.stringify(s)); }
+function renderRoad() {
+  const state = getState();
+  const c = document.getElementById('roadSteps');
+  c.innerHTML = '';
+  ROAD_STEPS.forEach((step, i) => {
+    const done   = state[i];
+    const active = !done && (i === 0 || state[i - 1]);
+    const d = document.createElement('div');
+    d.className = 'road-step ' + (done ? 'complete' : active ? 'active' : 'locked');
+    if (!done) d.onclick = () => {
+      const s = getState(); s[i] = true; saveState(s); renderRoad();
+    };
+    d.innerHTML = `
+      <span class="step-icon">${done ? '✓' : active ? step.icon : '·'}</span>
+      <div class="step-body">
+        <div class="step-name">${step.name}</div>
+        <div class="step-desc">${step.desc}</div>
+      </div>
+    `;
+    c.appendChild(d);
+  });
+}
+function resetRoad() {
+  localStorage.removeItem(getRoadKey());
+  renderRoad();
+}
+renderRoad();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Firebase
+.firebase/
+firestore-debug.log
+ui-debug.log
+
+# System
+.DS_Store
+*.docx
+
+# Operational / personal notes (not for public repo)
+Daily/
+Tasks/
+TaskNotes/
+Goals/
+Clippings/
+Research/
+Security/
+Guide/
+Schemas/
+RAD_Tiro_Core/
+grove/
+scripts/
+2026-01-12_call-patrick
+Untitled-1.md
+firebase_learning.md
+firebase_learning.md.docx
+index.html.txt
+grove-tuning-dashboard.jsx
+grove_tuning_substrate.py
+package-lock.json
+package.json
+anthropic_escalation_handoff_lockie.md
+Artem_Claude Workshop.md
+RAD-Tiro-Mastery-Agent-Instructions.md
+META_BRIEF.md
+ORIENTATION.md
+ORIENTATION_MAP.md
+
+# Claude
+.claude/
+private/

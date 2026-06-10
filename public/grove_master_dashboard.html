@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grove Master Dashboard — 7-Phase Meal Planning</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ===== PRINT — preserve dark backgrounds in PDF export ===== */
+html {
+  background: #13131f;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@page { size: A4 landscape; margin: 8mm; }
+@media print {
+  body { padding: 10px; }
+  .card, .metric-card { break-inside: avoid; }
+}
+
+:root {
+  --bg-primary:    #13131f;
+  --bg-secondary:  #1a1a2e;
+  --bg-card:       #1e2140;
+  --bg-card-hover: #252850;
+  --text-primary:  #e4e4f0;
+  --text-secondary:#9090a8;
+  --accent:        #7ecfc8;
+  --accent2:       #e8a84c;
+  --green:         #4cbb7f;
+  --green-bg:      rgba(76,187,127,0.12);
+  --yellow:        #f0c040;
+  --yellow-bg:     rgba(240,192,64,0.12);
+  --red:           #e05c5c;
+  --red-bg:        rgba(224,92,92,0.12);
+  --border:        rgba(255,255,255,0.07);
+  --shadow:        0 4px 24px rgba(0,0,0,0.5);
+  --radius:        12px;
+  --font:          'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.4;
+}
+
+/* ===== HEADER ===== */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header-left h1 {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+.header-left .subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+.header-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: var(--font);
+  transition: all 0.18s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn:hover { background: var(--bg-card-hover); border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+.btn.primary:hover { opacity: 0.85; color: #111; }
+.btn.danger { border-color: rgba(224,92,92,0.4); color: var(--text-secondary); }
+.btn.danger:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+
+/* ===== VIEW TOGGLE ===== */
+.view-toggle {
+  display: flex;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.view-btn {
+  padding: 7px 13px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: var(--font);
+  transition: all 0.18s;
+}
+.view-btn.active { background: var(--accent); color: #111; font-weight: 700; }
+.view-btn:hover:not(.active) { color: var(--text-primary); }
+
+/* ===== SECTION LABEL ===== */
+.section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+
+/* ===== TOP METRICS ROW ===== */
+.top-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+/* ===== HERO CARDS (P0, P5, P6) ===== */
+.hero-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: 3px solid transparent;
+  border-radius: var(--radius);
+  padding: 18px 18px 14px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.015) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-phase-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 6px;
+}
+.hero-label {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.hero-value {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.05;
+  margin: 4px 0 2px;
+}
+.hero-unit { font-size: 1rem; font-weight: 400; opacity: 0.7; }
+.hero-meta {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  margin-bottom: 10px;
+}
+.hero-meta .tag-ok   { color: var(--green); }
+.hero-meta .tag-warn { color: var(--yellow); }
+.hero-meta .tag-bad  { color: var(--red); }
+
+/* ===== PHASE GRID (P1-P4) ===== */
+.phases-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+/* ===== PHASE CARDS ===== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(126,207,200,0.35);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+.card.expanded { border-color: var(--accent); }
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 6px;
+}
+.phase-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.phase-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 1px;
+  line-height: 1.2;
+}
+.status-badge {
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.s-in-progress { background: rgba(126,207,200,0.15); color: var(--accent); }
+.s-complete    { background: var(--green-bg); color: var(--green); }
+.s-not-started { background: rgba(144,144,168,0.1); color: var(--text-secondary); }
+.s-pending     { background: var(--yellow-bg); color: var(--yellow); }
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+.metric-label { font-size: 0.73rem; color: var(--text-secondary); }
+.metric-value { font-size: 0.88rem; font-weight: 700; }
+.mv-green   { color: var(--green); }
+.mv-yellow  { color: var(--yellow); }
+.mv-red     { color: var(--red); }
+.mv-neutral { color: var(--text-primary); }
+.mv-accent  { color: var(--accent); }
+
+/* Expand area */
+.card-expand {
+  display: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.card-expand.open { display: block; }
+.expand-title {
+  font-size: 0.65rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  margin-bottom: 6px;
+}
+
+/* History mini-table */
+.mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 0.74rem;
+}
+.mini-table th {
+  color: var(--text-secondary);
+  text-align: left;
+  padding: 3px 5px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 0.67rem;
+  text-transform: uppercase;
+}
+.mini-table td {
+  padding: 4px 5px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+/* ===== CHART ===== */
+.chart-wrap {
+  position: relative;
+  height: 72px;
+  margin-top: 10px;
+}
+.chart-wrap canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ===== P7 AUTOMATION ===== */
+.p7-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.p7-left .p7-phase { font-size: 0.65rem; color: var(--accent2); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.p7-left .p7-title { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+.p7-left .p7-meta  { font-size: 0.76rem; color: var(--text-secondary); margin-top: 5px; }
+.p7-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.p7-status-label { font-size: 0.64rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.8px; }
+.auto-badge {
+  padding: 7px 20px;
+  border-radius: 20px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  border: 1px solid;
+}
+.ab-ready   { background: var(--green-bg);              color: var(--green);  border-color: var(--green); }
+.ab-pending { background: var(--yellow-bg);             color: var(--yellow); border-color: var(--yellow); }
+.ab-active  { background: rgba(126,207,200,0.12);       color: var(--accent); border-color: var(--accent); }
+
+/* ===== KODI PANEL ===== */
+.kodi-panel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.kodi-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.kodi-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.kodi-title    { font-size: 0.92rem; font-weight: 700; color: var(--accent); }
+.kodi-subtitle { font-size: 0.72rem; color: var(--text-secondary); margin-top: 1px; }
+.kodi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.kodi-insight {
+  background: rgba(126,207,200,0.04);
+  border: 1px solid rgba(126,207,200,0.10);
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.insight-tag {
+  font-size: 0.62rem;
+  color: var(--accent2);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  margin-bottom: 4px;
+}
+.insight-icon { margin-right: 5px; }
+
+/* ===== DATA IMPORT MODAL ===== */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.72);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--bg-secondary);
+  border: 1px solid rgba(126,207,200,0.2);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal h2  { font-size: 1.05rem; color: var(--accent); margin-bottom: 6px; }
+.modal p   { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.55; }
+.modal textarea {
+  width: 100%;
+  height: 220px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: 'Courier New', monospace;
+  font-size: 0.75rem;
+  padding: 12px;
+  resize: vertical;
+  margin-bottom: 8px;
+}
+.modal textarea:focus { outline: none; border-color: var(--accent); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+.modal-error {
+  display: none;
+  color: var(--red);
+  font-size: 0.75rem;
+  background: var(--red-bg);
+  border: 1px solid rgba(224,92,92,0.25);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+.modal-link { color: var(--accent); cursor: pointer; text-decoration: underline; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  z-index: 2000;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+kbd {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.65rem;
+  font-family: monospace;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1000px) {
+  .top-metrics   { grid-template-columns: repeat(3, 1fr); }
+  .phases-grid   { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 700px) {
+  body           { padding: 12px; }
+  .top-metrics   { grid-template-columns: 1fr; }
+  .phases-grid   { grid-template-columns: 1fr; }
+  .header        { flex-direction: column; align-items: flex-start; }
+  .hero-value    { font-size: 2rem; }
+}
+
+/* ===== PRINT / EXPORT ===== */
+@media print {
+  body { background: #fff !important; color: #111 !important; padding: 8px; }
+  .header-right, .footer kbd, .toast, .overlay { display: none !important; }
+  .card, .hero-card, .kodi-panel, .p7-card {
+    background: #f7f7f7 !important; border: 1px solid #ddd !important;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .card-expand { display: block !important; }
+  * { color: #222 !important; }
+  .hero-value, .metric-value, .auto-badge { color: #111 !important; }
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ===== GROVE INSIGHT ENGINE ===== */
+.ai-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.ai-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+.ai-panel-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.ai-panel-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+.ai-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ai-input {
+  flex: 1;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 0.85rem;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.ai-input:focus { border-color: var(--accent); }
+.ai-input::placeholder { color: var(--text-secondary); }
+.ai-response {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 0.83rem;
+  color: var(--text-primary);
+  line-height: 1.65;
+  min-height: 60px;
+  display: none;
+  white-space: pre-wrap;
+  margin-bottom: 12px;
+}
+.ai-response.visible { display: block; }
+.ai-response.loading { color: var(--text-secondary); font-style: italic; }
+.ai-key-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ai-key-label {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.ai-key-input {
+  flex: 1;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-family: monospace;
+  font-size: 0.75rem;
+  padding: 6px 10px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.ai-key-input:focus { border-color: var(--accent); }
+.ai-status {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+.ai-status.live  { color: var(--green); }
+.ai-status.error { color: var(--red); }
+@media print { .ai-panel { display: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ==================== HEADER ==================== -->
+<div class="header">
+  <div class="header-left">
+    <h1>🌿 Grove Master Dashboard</h1>
+    <div class="subtitle">7-Phase Meal Planning System &nbsp;·&nbsp; <span id="current-date"></span></div>
+  </div>
+  <div class="header-right">
+    <div class="view-toggle">
+      <button class="view-btn active" id="btn-week"    onclick="setView('week')">Week</button>
+      <button class="view-btn"        id="btn-month"   onclick="setView('month')">Month</button>
+      <button class="view-btn"        id="btn-quarter" onclick="setView('quarter')">Quarter</button>
+    </div>
+    <button class="btn"         onclick="openModal()"          title="Import JSON data (I)">📥 Import</button>
+    <button class="btn"         onclick="refreshDashboard()"   title="Refresh (R)">🔄 Refresh</button>
+    <button class="btn primary" onclick="exportDashboard()"    title="Export PDF (E)">📄 Export</button>
+    <button class="btn danger"  onclick="resetDemo()"          title="Reset to demo (D)">↺ Demo</button>
+  </div>
+</div>
+
+<!-- ==================== TOP METRICS (P0 · P5 · P6) ==================== -->
+<div class="section-label">Priority Metrics — Waste · Nutrition · Trend</div>
+<div class="top-metrics" id="top-metrics"><!-- rendered by JS --></div>
+
+<!-- ==================== PHASES P1–P4 ==================== -->
+<div class="section-label">Phase Progress — P1 through P4</div>
+<div class="phases-grid" id="phases-grid"><!-- rendered by JS --></div>
+
+<!-- ==================== P7 AUTOMATION ==================== -->
+<div class="section-label">Automation Layer</div>
+<div id="p7-row"><!-- rendered by JS --></div>
+
+<!-- ==================== KODI ANALYSIS ==================== -->
+<div class="kodi-panel" id="kodi-panel"><!-- rendered by JS --></div>
+
+<!-- ==================== GROVE INSIGHT ENGINE ==================== -->
+<div class="section-label">Grove Insight Engine — Powered by Gemini</div>
+<div class="ai-panel">
+  <div class="ai-panel-header">
+    <div>
+      <div class="ai-panel-title">⚡ Ask Grove</div>
+      <div class="ai-panel-subtitle">Live AI analysis · Gemini 2.0 Flash · Sovereign by design</div>
+    </div>
+    <div class="ai-status" id="ai-status">○ Enter API key below to activate</div>
+  </div>
+  <div class="ai-input-row">
+    <input class="ai-input" id="ai-query" type="text"
+      placeholder="Ask Grove — meal planning, farm compliance, education insights…"
+      onkeydown="if(event.key==='Enter') askGrove()">
+    <button class="btn primary" onclick="askGrove()">Ask</button>
+  </div>
+  <div class="ai-response" id="ai-response"></div>
+  <div class="ai-key-row">
+    <span class="ai-key-label">Gemini API Key:</span>
+    <input class="ai-key-input" id="gemini-key" type="password"
+      placeholder="AIza…" onchange="saveGeminiKey()">
+    <button class="btn" onclick="saveGeminiKey()">Save Key</button>
+  </div>
+</div>
+
+<!-- ==================== DATA IMPORT MODAL ==================== -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2>📥 Import Dashboard Data</h2>
+    <p>
+      Paste your metrics JSON below and click <strong>Load Data</strong>. Your data must follow the same structure as the sample.
+      Not sure of the format? <span class="modal-link" onclick="fillSampleJSON()">Load sample JSON</span>.
+    </p>
+    <div class="modal-error" id="modal-error"></div>
+    <textarea id="json-input" placeholder='Paste your JSON here, or click "Load sample JSON" above...'></textarea>
+    <p style="margin-bottom:0">
+      <strong style="color:var(--text-primary)">Data sources:</strong>
+      Export your Obsidian YAML as JSON, or manually enter values matching the structure. See the installation guide below the dashboard.
+    </p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="loadData()">Load Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast" id="toast"></div>
+
+<!-- ==================== FOOTER ==================== -->
+<div class="footer">
+  Keyboard: <kbd>R</kbd> Refresh &nbsp; <kbd>E</kbd> Export &nbsp; <kbd>I</kbd> Import &nbsp; <kbd>D</kbd> Demo &nbsp; <kbd>G</kbd> Ask Grove &nbsp; <kbd>Esc</kbd> Close &nbsp;&nbsp;|&nbsp;&nbsp;
+  Grove Master Dashboard v1.0 &nbsp;·&nbsp; Built for Obsidian + Kodi · Copilot · Miyo &nbsp;·&nbsp; Powered by Gemini 2.0 Flash &nbsp;·&nbsp; Click any P1–P4 card to expand details
+</div>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+// ============================================================
+//  DEMO DATA — paste-ready sample, edit to match your vault
+// ============================================================
+const DEMO_DATA = {
+  generatedAt: "2026-03-26",
+  view: "week",
+  phases: {
+
+    // P0 — Inventory & Goals
+    p0: {
+      status: "in-progress",
+      wasteCost: 22.50,          // $ spent on wasted food this period
+      herbIncidents: 2,          // times herbs went bad
+      duplicatePurchases: 1,     // duplicate items bought
+      pantryBlindnessScore: 3,   // 0–10 scale (lower = better)
+      history: [                 // last 4 periods for chart
+        { period: "W10", wasteCost: 38.00, herbIncidents: 5 },
+        { period: "W11", wasteCost: 31.20, herbIncidents: 4 },
+        { period: "W12", wasteCost: 26.80, herbIncidents: 3 },
+        { period: "W13", wasteCost: 22.50, herbIncidents: 2 }
+      ]
+    },
+
+    // P1 — Phase of Choice
+    p1: {
+      status: "in-progress",
+      masterRecipeCount: 47,         // total recipes in master list
+      decisionParalysisScore: 3      // 0–10 (lower = better)
+    },
+
+    // P2 — Grocery List
+    p2: {
+      status: "complete",
+      shoppingListItems: 18,         // items on current list
+      crossRefAccuracy: 94           // % matched against inventory
+    },
+
+    // P3 — Shopping & Prep
+    p3: {
+      status: "in-progress",
+      batchPrepCompletion: 75,       // % of batch prep done
+      timeInvested: 3.5              // hours spent on prep
+    },
+
+    // P4 — Execution
+    p4: {
+      status: "in-progress",
+      mealsExecuted: 12,             // meals cooked this period
+      leftoversUsed: 68              // % of leftovers consumed
+    },
+
+    // P5 — Nutrition Tracking
+    p5: {
+      status: "in-progress",
+      avgCGMSpike: 28,               // average CGM spike (mg/dL)
+      fiberIntake: 31,               // grams per day
+      adherencePercent: 78,          // % adherence to plan (target 70%+)
+      history: [
+        { period: "W10", avgCGMSpike: 54, fiberIntake: 22 },
+        { period: "W11", avgCGMSpike: 41, fiberIntake: 26 },
+        { period: "W12", avgCGMSpike: 35, fiberIntake: 29 },
+        { period: "W13", avgCGMSpike: 28, fiberIntake: 31 }
+      ]
+    },
+
+    // P6 — Iterate & Refine
+    p6: {
+      status: "in-progress",
+      masterListUpdates: 3,          // updates to master list this period
+      wasteReductionTrend: -12,      // % change (negative = improving)
+      history: [
+        { period: "W10", wasteReductionTrend:  5 },
+        { period: "W11", wasteReductionTrend: -3 },
+        { period: "W12", wasteReductionTrend: -8 },
+        { period: "W13", wasteReductionTrend: -12 }
+      ]
+    },
+
+    // P7 — Grove Automation
+    p7: {
+      status: "pending",
+      automationStatus: "Pending",   // "Ready" | "Pending" | "Active"
+      smartFridgeConnected: false,
+      autoReorderEnabled: false,
+      nextMilestone: "Connect smart fridge API"
+    }
+  }
+};
+
+// ============================================================
+//  THRESHOLDS — edit to adjust color coding
+// ============================================================
+const THRESHOLDS = {
+  waste:    { green: 25, yellow: 35 },    // $ / period
+  cgm:      { green: 30, yellow: 50 },    // mg/dL
+  fiber:    { green: 32, yellow: 25 },    // g/day (higher = better)
+  adherence:{ green: 70, yellow: 55 },    // % (higher = better)
+  prep:     { green: 75, yellow: 50 },    // %
+  leftovers:{ green: 70, yellow: 50 },    // %
+  crossRef: { green: 90, yellow: 75 },    // %
+  paralysis:{ green: 3,  yellow: 6  },    // 0–10 (lower = better)
+};
+
+// ============================================================
+//  STATE
+// ============================================================
+let data = JSON.parse(JSON.stringify(DEMO_DATA));
+let view = 'week';
+let expanded = {};
+
+// ============================================================
+//  COLOR HELPERS
+// ============================================================
+// Lower is better
+function colorLow(val, g, y) {
+  return val <= g ? 'mv-green' : val <= y ? 'mv-yellow' : 'mv-red';
+}
+// Higher is better
+function colorHigh(val, g, y) {
+  return val >= g ? 'mv-green' : val >= y ? 'mv-yellow' : 'mv-red';
+}
+
+function heroColor(val, g, y, lowerBetter = true) {
+  return lowerBetter ? (val <= g ? 'green' : val <= y ? 'yellow' : 'red')
+                     : (val >= g ? 'green' : val >= y ? 'yellow' : 'red');
+}
+
+const STATUS_MAP = {
+  'in-progress': ['s-in-progress', '● In Progress'],
+  'complete':    ['s-complete',    '✓ Complete'],
+  'not-started': ['s-not-started', '○ Not Started'],
+  'pending':     ['s-pending',     '◌ Pending'],
+};
+function badge(status) {
+  const [cls, label] = STATUS_MAP[status] || ['s-not-started', status];
+  return `<span class="status-badge ${cls}">${label}</span>`;
+}
+
+// ============================================================
+//  CANVAS LINE CHART
+// ============================================================
+function drawChart(id, histData, valueKey, lineColor) {
+  const canvas = document.getElementById(id);
+  if (!canvas || !histData || histData.length < 2) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const W = rect.width || 200;
+  const H = rect.height || 72;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const vals = histData.map(d => d[valueKey]);
+  const minV = Math.min(...vals);
+  const maxV = Math.max(...vals);
+  const pad = { t: 8, r: 8, b: 20, l: 28 };
+  const cw = W - pad.l - pad.r;
+  const ch = H - pad.t - pad.b;
+  const range = maxV - minV || 1;
+
+  const xAt = i => pad.l + (i / (histData.length - 1)) * cw;
+  const yAt = v => pad.t + ch - ((v - minV) / range) * ch;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  [0, 0.5, 1].forEach(f => {
+    const y = pad.t + f * ch;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + cw, y); ctx.stroke();
+  });
+
+  // X-axis labels
+  ctx.fillStyle = 'rgba(144,144,168,0.85)';
+  ctx.font = `${9 * (dpr > 1 ? 1 : 1)}px sans-serif`;
+  ctx.textAlign = 'center';
+  histData.forEach((d, i) => ctx.fillText(d.period, xAt(i), H - 3));
+
+  // Y-axis labels
+  ctx.textAlign = 'right';
+  ctx.fillText(Math.round(maxV), pad.l - 2, pad.t + 8);
+  ctx.fillText(Math.round(minV), pad.l - 2, pad.t + ch);
+
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
+  grad.addColorStop(0, lineColor + '40');
+  grad.addColorStop(1, lineColor + '00');
+  ctx.beginPath();
+  histData.forEach((d, i) => {
+    const x = xAt(i), y = yAt(d[valueKey]);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.lineTo(xAt(histData.length - 1), pad.t + ch);
+  ctx.lineTo(xAt(0), pad.t + ch);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  histData.forEach((d, i) => {
+    const x = xAt(i), y = yAt(d[valueKey]);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Dots
+  histData.forEach((d, i) => {
+    const x = xAt(i), y = yAt(d[valueKey]);
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = lineColor;
+    ctx.fill();
+    ctx.strokeStyle = getComputedStyle(document.documentElement)
+      .getPropertyValue('--bg-primary').trim() || '#13131f';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+}
+
+// ============================================================
+//  RENDER — TOP METRICS (P0, P5, P6)
+// ============================================================
+function renderTopMetrics() {
+  const p0 = data.phases.p0;
+  const p5 = data.phases.p5;
+  const p6 = data.phases.p6;
+
+  const wColor  = heroColor(p0.wasteCost, THRESHOLDS.waste.green, THRESHOLDS.waste.yellow);
+  const cgmColor= heroColor(p5.avgCGMSpike, THRESHOLDS.cgm.green, THRESHOLDS.cgm.yellow);
+  const adColor = p5.adherencePercent >= THRESHOLDS.adherence.green ? 'tag-ok'
+                : p5.adherencePercent >= THRESHOLDS.adherence.yellow ? 'tag-warn' : 'tag-bad';
+
+  const trend = p6.wasteReductionTrend;
+  const tColor = trend < 0 ? 'green' : trend === 0 ? 'yellow' : 'red';
+  const tIcon  = trend < 0 ? '↓' : trend > 0 ? '↑' : '→';
+  const tLabel = trend < 0 ? 'Improving' : trend > 0 ? 'Worsening' : 'Flat';
+
+  document.getElementById('top-metrics').innerHTML = `
+    <div class="hero-card" style="border-top-color:var(--${wColor})">
+      <div class="hero-phase-tag">P0 · Inventory &amp; Goals</div>
+      <div class="hero-label">Waste Cost — ${view}</div>
+      <div class="hero-value" style="color:var(--${wColor})">$${p0.wasteCost.toFixed(2)}</div>
+      <div class="hero-meta">
+        Target &lt;$${THRESHOLDS.waste.green}/wk &nbsp;·&nbsp;
+        ${p0.herbIncidents} herb incidents &nbsp;·&nbsp;
+        ${p0.duplicatePurchases} duplicate buys &nbsp;·&nbsp;
+        Pantry blindness: ${p0.pantryBlindnessScore}/10
+      </div>
+      ${(p0.expiringCount > 0)
+        ? `<div style="margin-top:8px;padding:6px 10px;background:var(--yellow-bg);border:1px solid rgba(240,192,64,0.3);border-radius:6px;font-size:0.74rem;color:var(--yellow)">
+            ⚠ ${p0.expiringCount} item${p0.expiringCount > 1 ? 's' : ''} expiring within 7 days
+            ${p0.expiringItems && p0.expiringItems.length
+              ? '<br><span style="opacity:0.8">' + p0.expiringItems.map(i => `${i.name} (${i.daysLeft}d)`).join(', ') + '</span>'
+              : ''}
+           </div>`
+        : (p0.expiringCount === 0
+            ? `<div style="margin-top:8px;font-size:0.74rem;color:var(--green)">✓ No items expiring this week</div>`
+            : '')
+      }
+      <div class="chart-wrap"><canvas id="c-waste"></canvas></div>
+    </div>
+
+    <div class="hero-card" style="border-top-color:var(--${cgmColor})">
+      <div class="hero-phase-tag">P5 · Nutrition Tracking</div>
+      <div class="hero-label">Avg CGM Spike — ${view}</div>
+      <div class="hero-value" style="color:var(--${cgmColor})">${p5.avgCGMSpike} <span class="hero-unit">mg/dL</span></div>
+      <div class="hero-meta">
+        Fiber: ${p5.fiberIntake}g/day &nbsp;·&nbsp;
+        Adherence: <span class="${adColor}">${p5.adherencePercent}% ${p5.adherencePercent >= 70 ? '✓' : '⚠'}</span>
+        (target 70%+)
+      </div>
+      <div class="chart-wrap"><canvas id="c-cgm"></canvas></div>
+    </div>
+
+    <div class="hero-card" style="border-top-color:var(--${tColor})">
+      <div class="hero-phase-tag">P6 · Iterate &amp; Refine</div>
+      <div class="hero-label">Waste Reduction Trend</div>
+      <div class="hero-value" style="color:var(--${tColor})">${tIcon} ${Math.abs(trend)}%</div>
+      <div class="hero-meta">
+        ${tLabel} &nbsp;·&nbsp;
+        ${p6.masterListUpdates} master list updates this ${view}
+      </div>
+      <div class="chart-wrap"><canvas id="c-trend"></canvas></div>
+    </div>
+  `;
+
+  // Draw charts after layout settles
+  requestAnimationFrame(() => {
+    if (p0.history) drawChart('c-waste', p0.history, 'wasteCost', '#f0c040');
+    if (p5.history) drawChart('c-cgm',   p5.history, 'avgCGMSpike', '#7ecfc8');
+    if (p6.history) {
+      const abs = p6.history.map(h => ({ ...h, absValue: Math.abs(h.wasteReductionTrend) }));
+      drawChart('c-trend', abs, 'absValue', '#4cbb7f');
+    }
+  });
+}
+
+// ============================================================
+//  RENDER — PHASE CARDS P1–P4
+// ============================================================
+function renderPhasesGrid() {
+  const p = data.phases;
+
+  const cards = [
+    {
+      id: 'p1', label: 'P1', name: 'Phase of Choice',
+      status: p.p1.status,
+      metrics: [
+        { label: 'Master Recipes',       value: p.p1.masterRecipeCount,     cls: 'mv-accent' },
+        { label: 'Decision Paralysis',   value: `${p.p1.decisionParalysisScore}/10`,
+          cls: colorLow(p.p1.decisionParalysisScore, THRESHOLDS.paralysis.green, THRESHOLDS.paralysis.yellow) },
+      ],
+      detail: `Recipe bank: ${p.p1.masterRecipeCount} options. Decision paralysis score ${p.p1.decisionParalysisScore}/10 — time-blocked planning in effect.`,
+      history: null
+    },
+    {
+      id: 'p2', label: 'P2', name: 'Grocery List',
+      status: p.p2.status,
+      metrics: [
+        { label: 'Shopping List Items',  value: p.p2.shoppingListItems,     cls: 'mv-accent' },
+        { label: 'Cross-ref Accuracy',   value: `${p.p2.crossRefAccuracy}%`,
+          cls: colorHigh(p.p2.crossRefAccuracy, THRESHOLDS.crossRef.green, THRESHOLDS.crossRef.yellow) },
+      ],
+      detail: `${p.p2.shoppingListItems} items auto-generated from selected recipes. Inventory cross-reference accuracy: ${p.p2.crossRefAccuracy}%.`,
+      history: null
+    },
+    {
+      id: 'p3', label: 'P3', name: 'Shopping & Prep',
+      status: p.p3.status,
+      metrics: [
+        { label: 'Batch Prep Complete',  value: `${p.p3.batchPrepCompletion}%`,
+          cls: colorHigh(p.p3.batchPrepCompletion, THRESHOLDS.prep.green, THRESHOLDS.prep.yellow) },
+        { label: 'Time Invested',        value: `${p.p3.timeInvested}h`,    cls: 'mv-neutral' },
+      ],
+      detail: `Batch prep ${p.p3.batchPrepCompletion}% complete. ${p.p3.timeInvested}h invested this session. ${p.p3.batchPrepCompletion < 75 ? 'Consider scheduling additional prep time.' : 'On track.'}`,
+      history: null
+    },
+    {
+      id: 'p4', label: 'P4', name: 'Execution',
+      status: p.p4.status,
+      metrics: [
+        { label: 'Meals Executed',       value: p.p4.mealsExecuted,         cls: 'mv-accent' },
+        { label: 'Leftovers Used',       value: `${p.p4.leftoversUsed}%`,
+          cls: colorHigh(p.p4.leftoversUsed, THRESHOLDS.leftovers.green, THRESHOLDS.leftovers.yellow) },
+      ],
+      detail: `${p.p4.mealsExecuted} meals executed this ${view}. Leftovers utilisation: ${p.p4.leftoversUsed}% — ${p.p4.leftoversUsed >= 70 ? 'excellent. Minimising waste.' : 'below target. Plan 2 leftover-first meals.'}`,
+      history: null
+    },
+  ];
+
+  document.getElementById('phases-grid').innerHTML = cards.map(c => `
+    <div class="card ${expanded[c.id] ? 'expanded' : ''}" onclick="toggleCard('${c.id}')">
+      <div class="card-header">
+        <div>
+          <div class="phase-label">${c.label}</div>
+          <div class="phase-name">${c.name}</div>
+        </div>
+        ${badge(c.status)}
+      </div>
+      ${c.metrics.map(m => `
+        <div class="metric-row">
+          <span class="metric-label">${m.label}</span>
+          <span class="metric-value ${m.cls}">${m.value}</span>
+        </div>
+      `).join('')}
+      <div class="card-expand ${expanded[c.id] ? 'open' : ''}" onclick="event.stopPropagation()">
+        <div class="expand-title">Details</div>
+        <div>${c.detail}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+//  RENDER — P7 AUTOMATION
+// ============================================================
+function renderP7() {
+  const p7 = data.phases.p7;
+  const bCls = { Ready: 'ab-ready', Pending: 'ab-pending', Active: 'ab-active' }[p7.automationStatus] || 'ab-pending';
+
+  document.getElementById('p7-row').innerHTML = `
+    <div class="p7-card">
+      <div class="p7-left">
+        <div class="p7-phase">P7 · Grove Automation</div>
+        <div class="p7-title">Smart Kitchen Integration</div>
+        <div class="p7-meta">
+          Smart fridge: ${p7.smartFridgeConnected ? '<span style="color:var(--green)">✓ Connected</span>' : '○ Not connected'}
+          &nbsp;·&nbsp;
+          Auto-reorder: ${p7.autoReorderEnabled ? '<span style="color:var(--green)">✓ Enabled</span>' : '○ Disabled'}
+          &nbsp;·&nbsp;
+          Next: <em>${p7.nextMilestone}</em>
+        </div>
+      </div>
+      <div class="p7-right">
+        <div class="p7-status-label">Automation Status</div>
+        <div class="auto-badge ${bCls}">${p7.automationStatus}</div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+//  RENDER — KODI ANALYSIS
+// ============================================================
+function renderKodi() {
+  const insights = buildInsights(data.phases);
+  document.getElementById('kodi-panel').innerHTML = `
+    <div class="kodi-header">
+      <div class="kodi-icon">🧠</div>
+      <div>
+        <div class="kodi-title">Kodi Analysis</div>
+        <div class="kodi-subtitle">AI-generated insights from current metrics &mdash; ${new Date().toLocaleDateString('en-AU', {day:'numeric',month:'short',year:'numeric'})}</div>
+      </div>
+    </div>
+    <div class="kodi-grid">
+      ${insights.map(ins => `
+        <div class="kodi-insight">
+          <div class="insight-tag">${ins.tag}</div>
+          <span class="insight-icon">${ins.icon}</span>${ins.text}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function buildInsights(p) {
+  const out = [];
+
+  // P0 — Waste
+  const w = p.p0.wasteCost;
+  const wTrend = p.p0.history?.length >= 2
+    ? p.p0.history.at(-1).wasteCost - p.p0.history[0].wasteCost : 0;
+  if (w < THRESHOLDS.waste.green) {
+    out.push({ tag:'P0 · Waste', icon:'✅',
+      text:`Waste $${w.toFixed(2)} — on target (<$${THRESHOLDS.waste.green}/wk). ${wTrend < 0 ? `Down $${Math.abs(wTrend).toFixed(0)} over tracked period. Herb zoning working.` : 'Maintain current protocol.'}` });
+  } else if (w <= THRESHOLDS.waste.yellow) {
+    out.push({ tag:'P0 · Waste', icon:'⚠️',
+      text:`Waste $${w.toFixed(2)} — at risk. ${p.p0.herbIncidents} herb incidents + ${p.p0.duplicatePurchases} duplicate purchase(s) this week. Review FIFO labelling.` });
+  } else {
+    out.push({ tag:'P0 · Waste', icon:'🚨',
+      text:`Waste URGENT at $${w.toFixed(2)}. Pantry audit required NOW. ${p.p0.herbIncidents} herb incidents — check herb zoning immediately.` });
+  }
+
+  // P5 — CGM
+  const cgm = p.p5.avgCGMSpike;
+  if (cgm < THRESHOLDS.cgm.green) {
+    out.push({ tag:'P5 · Nutrition', icon:'💚',
+      text:`CGM spike ${cgm} mg/dL — excellent control. Fiber ${p.p5.fiberIntake}g/day supporting gut health. Adherence ${p.p5.adherencePercent}% ${p.p5.adherencePercent >= 70 ? '(above 70% target ✓)' : '(below 70% — review meal timing).'}` });
+  } else if (cgm <= THRESHOLDS.cgm.yellow) {
+    out.push({ tag:'P5 · Nutrition', icon:'⚠️',
+      text:`CGM spike ${cgm} mg/dL — moderate. Reduce high-GI ingredients. Fiber ${p.p5.fiberIntake}g/day — target 35g+. Adherence ${p.p5.adherencePercent}%.` });
+  } else {
+    out.push({ tag:'P5 · Nutrition', icon:'🚨',
+      text:`CGM spike ${cgm} mg/dL — URGENT. Severe glucose response. Review meal composition + GI scores immediately. Check inflammation triggers.` });
+  }
+
+  // P6 — Trend
+  const tr = p.p6.wasteReductionTrend;
+  if (tr < 0) {
+    out.push({ tag:'P6 · Iterate', icon:'📉',
+      text:`Waste trending down ${Math.abs(tr)}% — system improving. ${p.p6.masterListUpdates} master list update(s) applied. Continue current protocol. Review quarterly for diminishing returns.` });
+  } else if (tr === 0) {
+    out.push({ tag:'P6 · Iterate', icon:'→',
+      text:`Waste trend flat. Cross-check P0 herb incidents (${p.p0.herbIncidents}) and P4 leftovers utilisation (${p.p4.leftoversUsed}%) for quick wins.` });
+  } else {
+    out.push({ tag:'P6 · Iterate', icon:'📈',
+      text:`Waste up ${tr}%. Run P0 pantry audit + compare P2 grocery list accuracy (${p.p2.crossRefAccuracy}%) against latest receipts. Check for new habit drift.` });
+  }
+
+  // P3 — Batch Prep
+  if (p.p3.batchPrepCompletion < THRESHOLDS.prep.yellow) {
+    out.push({ tag:'P3 · Prep', icon:'⏱️',
+      text:`Batch prep only ${p.p3.batchPrepCompletion}% done. Low completion directly impacts P4 execution quality. Schedule ~${((1 - p.p3.batchPrepCompletion/100)*4).toFixed(1)}h additional prep.` });
+  }
+
+  // P4 — Leftovers
+  if (p.p4.leftoversUsed < THRESHOLDS.leftovers.yellow) {
+    out.push({ tag:'P4 · Execution', icon:'🍱',
+      text:`Leftovers utilisation ${p.p4.leftoversUsed}% — below target. Plan 2 leftover-priority meals to drive down P0 waste cost. Direct causal link.` });
+  }
+
+  // P7
+  if (p.p7.automationStatus === 'Pending') {
+    out.push({ tag:'P7 · Automation', icon:'🔌',
+      text:`Grove automation pending. Next: "${p.p7.nextMilestone}". Once active, auto-reorder will close the P0–P7 feedback loop automatically.` });
+  } else if (p.p7.automationStatus === 'Active') {
+    out.push({ tag:'P7 · Automation', icon:'🤖',
+      text:`Grove automation ACTIVE. Smart fridge + auto-reorder closing the loop. Monitor reorder thresholds weekly and adjust P6 master list accordingly.` });
+  }
+
+  return out;
+}
+
+// ============================================================
+//  INTERACTIVE
+// ============================================================
+function toggleCard(id) {
+  expanded[id] = !expanded[id];
+  renderPhasesGrid();
+}
+
+function setView(v) {
+  view = v;
+  ['week','month','quarter'].forEach(b =>
+    document.getElementById(`btn-${b}`).classList.toggle('active', b === v));
+  renderAll();
+  toast(`View: ${v.charAt(0).toUpperCase() + v.slice(1)}`);
+}
+
+// ============================================================
+//  DATA IMPORT
+// ============================================================
+function openModal() {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('json-input').value = '';
+  document.getElementById('modal-error').style.display = 'none';
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+}
+function fillSampleJSON() {
+  document.getElementById('json-input').value = JSON.stringify(DEMO_DATA, null, 2);
+}
+function loadData() {
+  const raw = document.getElementById('json-input').value.trim();
+  const errEl = document.getElementById('modal-error');
+  if (!raw) { closeModal(); return; }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed.phases) throw new Error('Missing required "phases" key.');
+    data = parsed;
+    expanded = {};
+    closeModal();
+    renderAll();
+    toast('✓ Data loaded successfully');
+  } catch(e) {
+    errEl.style.display = 'block';
+    errEl.textContent = '⚠ ' + e.message;
+  }
+}
+
+// ============================================================
+//  REFRESH / EXPORT / RESET
+// ============================================================
+function refreshDashboard() {
+  toast('🔄 Refreshing…');
+  setTimeout(() => { renderAll(); toast('✓ Dashboard refreshed'); }, 350);
+}
+
+function exportDashboard() {
+  toast('📄 Opening print / save dialog…');
+  setTimeout(() => window.print(), 300);
+}
+
+function resetDemo() {
+  data = JSON.parse(JSON.stringify(DEMO_DATA));
+  expanded = {};
+  view = 'week';
+  ['week','month','quarter'].forEach(b =>
+    document.getElementById(`btn-${b}`).classList.toggle('active', b === 'week'));
+  renderAll();
+  toast('↺ Reset to demo data');
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function toast(msg, dur = 2600) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), dur);
+}
+
+// ============================================================
+//  KEYBOARD SHORTCUTS
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'escape') closeModal();
+  if (k === 'r') refreshDashboard();
+  if (k === 'e') exportDashboard();
+  if (k === 'i') openModal();
+  if (k === 'd') resetDemo();
+  if (k === 'g') { document.getElementById('ai-query').focus(); e.preventDefault(); }
+});
+
+// ============================================================
+//  RESIZE — redraw canvas charts
+// ============================================================
+let _resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(() => renderTopMetrics(), 180);
+});
+
+// ============================================================
+//  RENDER ALL
+// ============================================================
+function renderAll() {
+  renderTopMetrics();
+  renderPhasesGrid();
+  renderP7();
+  renderKodi();
+}
+
+// ============================================================
+//  GROVE INSIGHT ENGINE — Gemini 2.0 Flash
+// ============================================================
+const GROVE_SYSTEM_PROMPT = `You are Grove's AI intelligence layer — a precise, sovereign, and trustworthy assistant for Galway Farm Hub.
+
+You help analyse: meal planning and nutrition compliance, farm sovereignty and environmental records, regulated healthcare education (nursing, aged care), and AI-assisted operational management.
+
+Respond concisely and practically. If asked about data not visible to you, say so plainly. Grove values honesty over conjecture. Never fabricate citations or statistics.`;
+
+function saveGeminiKey() {
+  const key = document.getElementById('gemini-key').value.trim();
+  if (!key) return;
+  localStorage.setItem('grove_gemini_key', key);
+  updateAiStatus('live');
+  toast('✓ Gemini API key saved');
+}
+
+function loadGeminiKey() {
+  const key = localStorage.getItem('grove_gemini_key') || '';
+  if (key) {
+    document.getElementById('gemini-key').value = key;
+    updateAiStatus('live');
+  }
+}
+
+function updateAiStatus(state) {
+  const el = document.getElementById('ai-status');
+  if (state === 'live')    { el.textContent = '● Live — Gemini 2.0 Flash'; el.className = 'ai-status live'; }
+  else if (state === 'thinking') { el.textContent = '◌ Thinking…'; el.className = 'ai-status'; }
+  else if (state === 'error')    { el.textContent = '⚠ API error — check key'; el.className = 'ai-status error'; }
+  else                           { el.textContent = '○ Enter API key below to activate'; el.className = 'ai-status'; }
+}
+
+async function askGrove() {
+  const key   = localStorage.getItem('grove_gemini_key');
+  const query = document.getElementById('ai-query').value.trim();
+  const resp  = document.getElementById('ai-response');
+
+  if (!key) {
+    resp.className = 'ai-response visible loading';
+    resp.textContent = 'Enter your Gemini API key below, then click Save Key.';
+    return;
+  }
+  if (!query) return;
+
+  resp.className = 'ai-response visible loading';
+  resp.textContent = 'Grove is thinking…';
+  updateAiStatus('thinking');
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: GROVE_SYSTEM_PROMPT }] },
+          contents: [{ role: 'user', parts: [{ text: query }] }]
+        })
+      }
+    );
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error('Empty response from Gemini.');
+
+    resp.className = 'ai-response visible';
+    resp.textContent = text;
+    document.getElementById('ai-query').value = '';
+    updateAiStatus('live');
+  } catch (e) {
+    resp.className = 'ai-response visible loading';
+    resp.textContent = `⚠ ${e.message}`;
+    updateAiStatus('error');
+  }
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+document.getElementById('current-date').textContent =
+  new Date().toLocaleDateString('en-AU', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+loadGeminiKey();
+renderAll();
+</script>
+
+<!-- ==================== ELEVENLABS VOICE WIDGET ==================== -->
+<elevenlabs-convai agent-id="agent_5401kmqmw3qwf95va39xswe35zrd"></elevenlabs-convai>
+<script src="https://elevenlabs.io/convai-widget/index.js" async type="text/javascript"></script>
+</body>
+</html>

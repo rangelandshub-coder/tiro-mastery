@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Concierge — The Shield</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #13131f; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@page { size: A4 landscape; margin: 8mm; }
+:root {
+  --bg-primary: #13131f; --bg-secondary: #1a1a2e; --bg-card: #1e2140; --bg-card-hover: #252850;
+  --text-primary: #e4e4f0; --text-secondary: #9090a8;
+  --accent: #e08c6a; --accent2: #f0b86e; --accent-rgb: 224,140,106;
+  --green: #4cbb7f; --green-bg: rgba(76,187,127,0.12);
+  --yellow: #f0c040; --yellow-bg: rgba(240,192,64,0.12);
+  --red: #e05c5c; --red-bg: rgba(224,92,92,0.12);
+  --coral-bg: rgba(224,140,106,0.10);
+  --border: rgba(255,255,255,0.07); --radius: 12px;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+body { font-family: var(--font); background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 20px; line-height: 1.4; }
+.header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.header-left h1 { font-size: 1.55rem; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+.header-left .subtitle { font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px; }
+.header-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); cursor: pointer; font-size: 0.78rem; font-family: var(--font); transition: all 0.18s; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.btn:hover { background: var(--bg-card-hover); border-color: var(--accent); color: var(--accent); }
+.section-label { font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; padding-left: 2px; }
+.creed-bar { background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.creed-item { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.creed-icon { font-size: 1.2rem; margin-bottom: 5px; }
+.creed-name { font-size: 0.75rem; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px; }
+.creed-text { font-size: 0.72rem; color: var(--text-secondary); line-height: 1.5; }
+.main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.card-title { font-size: 0.68rem; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+.protocol-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.78rem; }
+.protocol-item:last-child { border-bottom: none; }
+.p-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.p-name { font-size: 0.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+.p-desc { font-size: 0.72rem; color: var(--text-secondary); line-height: 1.5; }
+.p-link { font-size: 0.68rem; color: var(--accent); text-decoration: none; margin-top: 3px; display: inline-block; }
+.p-link:hover { color: var(--accent2); }
+.badge { display: inline-block; font-size: 0.62rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.6px; margin-left: 6px; }
+.badge-active  { background: var(--coral-bg); color: var(--accent); border: 1px solid rgba(224,140,106,0.3); }
+.badge-watch   { background: var(--yellow-bg); color: var(--yellow); }
+.badge-ndis    { background: var(--red-bg); color: var(--red); }
+.badge-funding { background: var(--green-bg); color: var(--green); }
+.funding-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.75rem; }
+.funding-row:last-child { border-bottom: none; }
+.funding-name { font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+.funding-desc { font-size: 0.68rem; color: var(--text-secondary); }
+.ensemble-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(150px,1fr)); gap: 8px; margin-bottom: 14px; }
+.ensemble-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+.e-name { font-size: 0.72rem; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.e-role { font-size: 0.7rem; color: var(--text-secondary); line-height: 1.5; }
+.sovereign-road { background: var(--bg-secondary); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: var(--radius); padding: 18px; margin-top: 14px; }
+.road-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.road-title { font-size: 0.88rem; font-weight: 700; color: var(--accent); }
+.road-subtitle { font-size: 0.72rem; color: var(--text-secondary); flex: 1; }
+.road-reset { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 6px; padding: 4px 10px; font-size: 0.7rem; cursor: pointer; font-family: var(--font); }
+.road-reset:hover { border-color: var(--accent); color: var(--accent); }
+.road-steps { display: grid; grid-template-columns: repeat(auto-fill,minmax(155px,1fr)); gap: 8px; }
+.road-step { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; cursor: pointer; transition: all 0.18s; display: flex; align-items: flex-start; gap: 8px; }
+.road-step:hover { border-color: rgba(224,140,106,0.4); background: var(--bg-card-hover); }
+.road-step.active { border-color: var(--accent); background: rgba(var(--accent-rgb),0.07); }
+.road-step.complete { opacity: 0.5; cursor: default; }
+.road-step.complete:hover { border-color: var(--border); background: var(--bg-card); }
+.road-step.locked { opacity: 0.35; }
+.step-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.step-name { font-size: 0.78rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+.road-step.complete .step-name { text-decoration: line-through; color: var(--text-secondary); }
+.step-desc { font-size: 0.68rem; color: var(--text-secondary); line-height: 1.4; }
+.footer { text-align: center; font-size: 0.7rem; color: var(--text-secondary); margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+@media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } .creed-bar { grid-template-columns: 1fr; } }
+::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>🤝 Community Concierge</h1>
+    <div class="subtitle">The Shield &nbsp;·&nbsp; No one disappears &nbsp;·&nbsp; <span id="current-date"></span></div>
+  </div>
+  <div class="header-right">
+    <a class="btn" href="obsidian://open?vault=990__Community-Concierge&file=creed" target="_blank">📜 Creed</a>
+    <a class="btn" href="obsidian://open?vault=990__Community-Concierge&file=PROTOCOLS__Front-Door-Shield__2026-02-08__fds1" target="_blank">🛡 Front-Door Shield</a>
+    <button class="btn" onclick="window.print()">📄 Export</button>
+  </div>
+</div>
+
+<div class="section-label">Supreme Constraint — The Creed (Non-Negotiable)</div>
+<div class="creed-bar">
+  <div class="creed-item">
+    <div class="creed-icon">🚫</div>
+    <div class="creed-name">No Disappearance</div>
+    <div class="creed-text">No person vanishes inside a functioning institution. Identity, history, and narrative must survive the system.</div>
+  </div>
+  <div class="creed-item">
+    <div class="creed-icon">🚫</div>
+    <div class="creed-name">No Isolation</div>
+    <div class="creed-text">Connection and community are not optional extras. Loneliness inside care is a failure of the system, not the person.</div>
+  </div>
+  <div class="creed-item">
+    <div class="creed-icon">🚫</div>
+    <div class="creed-name">No Diffusion</div>
+    <div class="creed-text">Responsibility cannot be diffused across a system until no one owns it. Someone is always accountable. Always.</div>
+  </div>
+</div>
+
+<div class="main-grid">
+  <div style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card">
+      <div class="card-title">Active Protocols — v2.4</div>
+      <div class="protocol-item">
+        <div class="p-icon">🛡</div>
+        <div>
+          <div class="p-name">Front-Door Shield <span class="badge badge-active">Active</span></div>
+          <div class="p-desc">Entry rules, rhythm protection, 14-day exit rights. The first line of defence against institutional absorption.</div>
+          <a class="p-link" href="obsidian://open?vault=990__Community-Concierge&file=PROTOCOLS__Front-Door-Shield__2026-02-08__fds1" target="_blank">→ Open protocol</a>
+        </div>
+      </div>
+      <div class="protocol-item">
+        <div class="p-icon">🧬</div>
+        <div>
+          <div class="p-name">People-Preserving Care Stack <span class="badge badge-active">Active</span></div>
+          <div class="p-desc">Defines the human-critical layers that must remain visible and relational — cannot be delegated to process.</div>
+          <a class="p-link" href="obsidian://open?vault=990__Community-Concierge&file=PROTOCOLS__People-Preserving-Care-Stack__2026-02-08__pps1" target="_blank">→ Open protocol</a>
+        </div>
+      </div>
+      <div class="protocol-item">
+        <div class="p-icon">⚙️</div>
+        <div>
+          <div class="p-name">Admin Friction Thesis <span class="badge badge-active">Active</span></div>
+          <div class="p-desc">Why admin friction drives cost, not care quality. The institutional cost of making people prove they exist.</div>
+          <a class="p-link" href="obsidian://open?vault=990__Community-Concierge&file=PROTOCOLS__Care-Stack-Admin-Friction-Thesis__2026-02-08__aft1" target="_blank">→ Open thesis</a>
+        </div>
+      </div>
+      <div class="protocol-item">
+        <div class="p-icon">⚠️</div>
+        <div>
+          <div class="p-name">NDIS Watch — Psychosocial Cohort <span class="badge badge-ndis">High risk</span></div>
+          <div class="p-desc">Growth target 2% from ~10%. Psychosocial disability most exposed — hardest to evidence, easiest to dismiss. Build evidence continuously, not at review. Maya ↔ Medical bridge essential.</div>
+          <a class="p-link" href="obsidian://open?vault=990__Community-Concierge&file=PROTOCOLS__Sovereign-Identity-Anchors__2026-02-08__sia1" target="_blank">→ Sovereign Identity Anchors</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card">
+      <div class="card-title">Funding Layer</div>
+      <div class="funding-row">
+        <div><div class="funding-name">NDIS SDA Capital</div><div class="funding-desc">Disability-forward supply mechanism</div></div>
+        <span class="badge badge-funding">Active</span>
+      </div>
+      <div class="funding-row">
+        <div><div class="funding-name">HA HAFF 2023</div><div class="funding-desc">Housing Australia Future Fund</div></div>
+        <span class="badge badge-funding">Active</span>
+      </div>
+      <div class="funding-row">
+        <div><div class="funding-name">QLD Pipeline 2044</div><div class="funding-desc">State housing investment anchor</div></div>
+        <span class="badge badge-watch">Mapped</span>
+      </div>
+      <div class="funding-row">
+        <div><div class="funding-name">Braided Sovereign Stack</div><div class="funding-desc">SDA/HAFF combined — shock resistant</div></div>
+        <span class="badge badge-watch">Draft</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Maya Bridge — Medical ↔ Concierge</div>
+      <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.7;">
+        <strong style="color:var(--text-primary);">NDIS requires both:</strong><br>
+        Clinical evidence → Maya Medical<br>
+        System navigation → Concierge<br>
+        <strong style="color:var(--text-primary);">Evidence rule:</strong> Build now, not at review<br>
+        <strong style="color:var(--text-primary);">WHODAS:</strong> Functional reality under pressure<br>
+        <a href="obsidian://open?vault=990__Community-Concierge&file=system_lineage/maya/CASELINE__Eviction_and_System_Response__Combined_Lineage_v1.0" style="color:var(--accent);font-size:0.7rem;" target="_blank">→ Maya case lineage</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-label">Ensemble — Who Does What</div>
+<div class="ensemble-grid">
+  <div class="ensemble-card"><div class="e-name">⚓ Lockie</div><div class="e-role">Guards human lineage, memory, dignity. Primary authority. Steward of the creed.</div></div>
+  <div class="ensemble-card"><div class="e-name">☄️ Comet</div><div class="e-role">Maps external threats, administrative edges, horizon checks. AU funding sweep.</div></div>
+  <div class="ensemble-card"><div class="e-name">🔭 RAD</div><div class="e-role">Shapes protocols, structures, technical frameworks. Cross-vault sync.</div></div>
+  <div class="ensemble-card"><div class="e-name">📚 Tiro</div><div class="e-role">Indexing, mapping, file hygiene, lineage tracking. Keeps work findable.</div></div>
+  <div class="ensemble-card"><div class="e-name">⚡ Syvva</div><div class="e-role">Executes active tasks, communications, live operations.</div></div>
+</div>
+
+<div class="sovereign-road">
+  <div class="road-header">
+    <span class="road-title">◈ Sovereign Road</span>
+    <span class="road-subtitle">Hold the creed. No one disappears.</span>
+    <button class="road-reset" onclick="resetRoad()">↺ New session</button>
+  </div>
+  <div class="road-steps" id="roadSteps"></div>
+</div>
+
+<div class="footer">Community Concierge — The Shield &nbsp;·&nbsp; No disappearance. No isolation. No diffusion. &nbsp;·&nbsp; Human gate at every step &nbsp;·&nbsp; Built by Claudie · Steward: Lockie</div>
+
+<script>
+const now = new Date();
+document.getElementById('current-date').textContent = now.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const VAULT_ID='concierge_0900';
+const ROAD_STEPS=[
+  {icon:'📜',name:'Creed Check',desc:'Has anything happened that violates no-disappearance, no-isolation, no-diffusion?'},
+  {icon:'🔒',name:'Privacy Audit',desc:'All resident details protected — names, diagnoses, case notes secure'},
+  {icon:'🛡',name:'Protocol Status',desc:'Front-Door Shield active? Care Stack visible? Any admin friction surfacing?'},
+  {icon:'📡',name:'Agency Signals',desc:'Any signs of erasure, isolation, or diffused responsibility in active cases?'},
+  {icon:'☄️',name:'Brief Comet',desc:'Funding horizon updates — NDIS, HAFF, QLD pipeline — any changes?'},
+  {icon:'⚓',name:'Brief Lockie',desc:'Human lineage intact? Anything needing Lockie\'s authority?'},
+  {icon:'📝',name:'Document',desc:'Log what happened. Who was helped. What was protected. Update message stick.'}
+];
+function getRoadKey(){ return 'sovereign_road_'+VAULT_ID+'_'+new Date().toISOString().slice(0,10); }
+function getState(){ const s=localStorage.getItem(getRoadKey()); return s?JSON.parse(s):ROAD_STEPS.map(()=>false); }
+function saveState(s){ localStorage.setItem(getRoadKey(),JSON.stringify(s)); }
+function renderRoad(){
+  const state=getState(); const c=document.getElementById('roadSteps'); c.innerHTML='';
+  ROAD_STEPS.forEach((step,i)=>{
+    const done=state[i]; const active=!done&&(i===0||state[i-1]);
+    const d=document.createElement('div');
+    d.className='road-step '+(done?'complete':active?'active':'locked');
+    if(!done) d.onclick=()=>{ const s=getState(); s[i]=true; saveState(s); renderRoad(); };
+    d.innerHTML=`<span class="step-icon">${done?'✓':active?step.icon:'·'}</span><div class="step-body"><div class="step-name">${step.name}</div><div class="step-desc">${step.desc}</div></div>`;
+    c.appendChild(d);
+  });
+}
+function resetRoad(){ localStorage.removeItem(getRoadKey()); renderRoad(); }
+renderRoad();
+</script>
+</body>
+</html>

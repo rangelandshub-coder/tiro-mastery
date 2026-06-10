@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grove — System Map</title>
+<style>
+:root {
+  --bg: #13131f;
+  --surface: #1c1c2e;
+  --surface2: #252538;
+  --teal: #7ecfc8;
+  --amber: #e8a84c;
+  --text: #e8e6f0;
+  --muted: #8b8aa0;
+  --border: rgba(126,207,200,0.12);
+  --green: #6db87a;
+  --red: #e87878;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  padding: 2.5rem 2rem;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+h1 { font-size: 30px; font-weight: 500; color: var(--teal); margin-bottom: 0.2rem; }
+.tagline { color: var(--muted); font-size: 14px; margin-bottom: 0.4rem; }
+.date-stamp { color: rgba(126,207,200,0.4); font-size: 12px; margin-bottom: 3rem; letter-spacing: 0.06em; }
+
+.section { margin-bottom: 3rem; }
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.plain-speak {
+  background: var(--surface);
+  border-left: 3px solid var(--teal);
+  border-radius: 0 8px 8px 0;
+  padding: 1.25rem 1.5rem;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+.plain-speak p { margin-bottom: 0.75rem; }
+.plain-speak p:last-child { margin-bottom: 0; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+.card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+.card-head { font-size: 13px; font-weight: 600; color: var(--teal); margin-bottom: 0.25rem; }
+.card-sub { font-size: 12px; color: var(--amber); margin-bottom: 0.5rem; }
+.card-body { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 0.5px solid rgba(255,255,255,0.04);
+  font-size: 13px;
+}
+.row:last-child { border-bottom: none; }
+.row-name { flex: 1; color: var(--text); }
+.row-meta { color: var(--muted); font-size: 12px; min-width: 140px; }
+.row-status { font-size: 12px; font-weight: 600; min-width: 70px; text-align: right; }
+.live { color: var(--green); }
+.approved { color: var(--teal); }
+.pending { color: var(--amber); }
+.dev { color: var(--muted); }
+.locked { color: #c78fff; }
+
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin: 2px 3px 2px 0;
+}
+.pt { background: rgba(126,207,200,0.1); color: var(--teal); }
+.pa { background: rgba(232,168,76,0.1); color: var(--amber); }
+.pg { background: rgba(109,184,122,0.1); color: var(--green); }
+.pm { background: rgba(139,138,160,0.1); color: var(--muted); }
+.pp { background: rgba(199,143,255,0.1); color: #c78fff; }
+
+hr { border: none; border-top: 0.5px solid var(--border); margin: 2.5rem 0; }
+
+/* XPRIZE MAP */
+.xprize-wrap {
+  background: var(--surface);
+  border: 0.5px solid rgba(232,168,76,0.2);
+  border-radius: 12px;
+  padding: 1.75rem;
+}
+.xprize-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.xprize-title { font-size: 18px; font-weight: 500; color: var(--amber); }
+.xprize-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.xprize-prize { text-align: right; }
+.xprize-prize-num { font-size: 28px; font-weight: 500; color: var(--amber); }
+.xprize-prize-label { font-size: 12px; color: var(--muted); }
+
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+.stat-card { background: var(--surface2); border-radius: 8px; padding: 0.75rem 1rem; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 500; color: var(--amber); }
+.stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* Route bar */
+.route-section { margin-bottom: 1.5rem; }
+.route-label-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 0.4rem; }
+.route-bar { position: relative; height: 10px; background: var(--surface2); border-radius: 10px; overflow: hidden; margin-bottom: 0.4rem; }
+.route-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--teal) 0%, var(--amber) 100%); }
+.route-you {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  background: var(--amber);
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(232,168,76,0.5);
+}
+.route-cities { display: flex; justify-content: space-between; font-size: 11px; color: rgba(139,138,160,0.6); }
+
+.criteria-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1.25rem; }
+.criteria-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 13px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: var(--surface2);
+}
+.crit-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.crit-text { color: var(--text); }
+.crit-done { }
+.crit-open .crit-text { color: var(--muted); }
+
+.footer {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 0.5px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: rgba(139,138,160,0.5);
+}
+.footer-creed { font-style: italic; }
+</style>
+</head>
+<body>
+
+<h1>Grove — System Map</h1>
+<div class="tagline">Sovereign local memory that can carry any regulated, sensitive use case.</div>
+<div class="date-stamp" id="stamp">Loading...</div>
+
+<section class="section">
+  <div class="section-label">What Grove is — plain English</div>
+  <div class="plain-speak">
+    <p>Grove is a private memory system that runs on your own hardware. Your health records, your super, your tenancy, your education — all of it sits on your machine, organised, searchable, and AI-readable. No data leaves. No cloud gets a copy. The AI reads your records in place and helps you understand them.</p>
+    <p>The psilocybin clinical program was the stress test — the hardest possible regulatory compliance case in Australia right now. The architecture that survives that can carry anything: SMSF audits, nursing education, aged care, environmental compliance for a farmer. Psilocybin proved it could. That proof is the business.</p>
+    <p>The product brand is <strong style="color:var(--teal)">Tiro Mastery</strong> — named for Marcus Tullius Tiro, Cicero's secretary, inventor of shorthand. Loyal, precise, a great recorder of truth. The first public deployment is live at <a href="https://rad-tiro-mastery-bae23.web.app" style="color:var(--teal)">rad-tiro-mastery-bae23.web.app</a>.</p>
+  </div>
+</section>
+
+<hr>
+
+<section class="section">
+  <div class="section-label">The ensemble — who does what</div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-head">Claudia</div>
+      <div class="card-sub">Build & execution lane</div>
+      <div class="card-body">Code, file management, dashboards, analysis, drafting. The hands of the system.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">Gemini Eddie</div>
+      <div class="card-sub">Research & stress-test lane</div>
+      <div class="card-body">Adversarial audit, reasoning, OCR on Drive, XPRIZE research. Challenges the build.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">KODI</div>
+      <div class="card-sub">Institutional lane</div>
+      <div class="card-body">Unit objectives, curriculum alignment, renaming protocols, vault indexing standards.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">Lockie</div>
+      <div class="card-sub">Sentinel lane</div>
+      <div class="card-body">Archive governance, MS365, rules enforcement. Most persistent memory across sessions.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">MIYO</div>
+      <div class="card-sub">Search & retrieval lane</div>
+      <div class="card-body">Semantic search across vaults. Files that carry v2.5 YAML "light up" for MIYO.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">Otto / Raycast</div>
+      <div class="card-sub">Verification lane</div>
+      <div class="card-body">Independent check on any claim. Two-parse verification. Cannot be influenced by prior output.</div>
+    </div>
+  </div>
+  <div style="margin-top:1rem" class="grid-3">
+    <div class="card">
+      <div class="card-head">Tiro (Gemini in Obsidian)</div>
+      <div class="card-sub">Product character — recorder of truth</div>
+      <div class="card-body">Lives inside Firebase <code style="color:var(--teal);font-size:12px">rad-tiro-mastery-bae23</code>. Ran first diagnostic June 9 2026. Surfaces config gaps, DNS strategy. The face of the product.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">EMAD II</div>
+      <div class="card-sub">Research, framing &amp; animation direction</div>
+      <div class="card-body">XPRIZE criteria research, key pitch lines ("sovereignty is how we reach a billion people"), Smart Meals reframe, verifiability argument. Animation direction for all HLT learning nodes.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">Comet.ai</div>
+      <div class="card-sub">Hero copy &amp; architecture framing</div>
+      <div class="card-body">XPRIZE hero copy assembled with Otto. Namesake of the Comet Standard course architecture. Contributed four-layer public structure framing and CTA language.</div>
+    </div>
+  </div>
+  <div style="margin-top:1rem" class="card">
+    <div class="card-head">Grok (xAI)</div>
+    <div class="card-sub">XPRIZE ensemble — independent stress-test</div>
+    <div class="card-body">Part of the full XPRIZE ensemble convergence run (June 10 2026) alongside EMAD II, Otto, Comet, and Claudie. Used as a cross-check against the ensemble's own framing blind spots. Independent read on the sovereignty thesis.</div>
+  </div>
+</section>
+
+<hr>
+
+<section class="section">
+  <div class="section-label">Tools built</div>
+  <div class="card">
+    <div class="row"><span class="row-name">Grove Canopy Hub — 4-layer accordion</span><span class="row-meta">Firebase / public</span><span class="row-status live">LIVE</span></div>
+    <div class="row"><span class="row-name">Gemini Insight Engine — API panel</span><span class="row-meta">wired inside Layer 01</span><span class="row-status live">LIVE</span></div>
+    <div class="row"><span class="row-name">Grove Master Dashboard</span><span class="row-meta">Firebase / public</span><span class="row-status live">LIVE</span></div>
+    <div class="row"><span class="row-name">Smart Meals Dashboard</span><span class="row-meta">health-first, sovereign, self-contained</span><span class="row-status live">LIVE</span></div>
+    <div class="row"><span class="row-name">AI Citation Tracker Dashboard</span><span class="row-meta">Chart.js, localStorage, API key panel</span><span class="row-status live">LIVE</span></div>
+    <div class="row"><span class="row-name">Legacy Care Dashboard</span><span class="row-meta">Bonding / Relating / Lead pillars</span><span class="row-status live">LIVE</span></div>
+    <div class="row"><span class="row-name">SMSF Dashboard</span><span class="row-meta">sensitive — locked, not public</span><span class="row-status pending">LOCAL</span></div>
+    <div class="row"><span class="row-name">Medical Dashboard</span><span class="row-meta">sensitive — locked, not public</span><span class="row-status pending">LOCAL</span></div>
+    <div class="row"><span class="row-name">Tenancy Dashboard</span><span class="row-meta">sensitive — locked, not public</span><span class="row-status pending">LOCAL</span></div>
+    <div class="row"><span class="row-name">HLTENN057 Learning Companion — 13 HTML nodes</span><span class="row-meta">diabetes mellitus full node set</span><span class="row-status approved">COMPLETE</span></div>
+    <div class="row"><span class="row-name">grove_dupe_prune.py</span><span class="row-meta">vault deduplication, preview-only</span><span class="row-status approved">COMPLETE</span></div>
+    <div class="row"><span class="row-name">University Dashboard</span><span class="row-meta">University Stack navigator</span><span class="row-status approved">COMPLETE</span></div>
+  </div>
+</section>
+
+<hr>
+
+<section class="section">
+  <div class="section-label">Protocols</div>
+  <div class="card">
+    <div class="row">
+      <span class="row-name">
+        v2.5 Renamer Protocol (KODI/MIYO)
+        <div style="margin-top:4px"><span class="pill pt">PREFIX__Topic__YYYY-MM-DD__slug</span><span class="pill pt">Gate Alert</span><span class="pill pt">YAML frontmatter</span></div>
+      </span>
+      <span class="row-status locked">ARCHIVED FOR COMPARISON</span>
+    </div>
+    <div class="row">
+      <span class="row-name">
+        Comet Standard — Denominator Principle
+        <div style="margin-top:4px"><span class="pill pa">Supply / Signal / Gate</span><span class="pill pa">3 levers per course</span><span class="pill pa">Hub reveal mechanic</span></div>
+      </span>
+      <span class="row-status live">ACTIVE</span>
+    </div>
+    <div class="row">
+      <span class="row-name">
+        Source Footer — Citation Accountability Layer
+        <div style="margin-top:4px"><span class="pill pt">APA 7th</span><span class="pill pt">per-node citations</span><span class="pill pt">lever-mapped</span></div>
+      </span>
+      <span class="row-status approved">APPROVED — EMBED PENDING</span>
+    </div>
+    <div class="row">
+      <span class="row-name">
+        Verification Provenance Architecture (medical vault)
+        <div style="margin-top:4px"><span class="pill pp">Append-only</span><span class="pill pp">Observable standpoint</span><span class="pill pp">No entry = no claim</span></div>
+      </span>
+      <span class="row-status locked">LOCKED</span>
+    </div>
+    <div class="row">
+      <span class="row-name">
+        Three Laws of the Record
+        <div style="margin-top:4px"><span class="pill pp">1. Append-only</span><span class="pill pp">2. Observable standpoint</span><span class="pill pp">3. No entry = no claim</span></div>
+      </span>
+      <span class="row-status locked">LOCKED</span>
+    </div>
+    <div class="row">
+      <span class="row-name">
+        KMVIC1 — Vault Indexing Standard
+        <div style="margin-top:4px"><span class="pill pm">Orphans = 0</span><span class="pill pm">Properties &gt;90%</span><span class="pill pm">Tags consistent</span></div>
+      </span>
+      <span class="row-status locked">ARCHIVED FOR COMPARISON</span>
+    </div>
+    <div class="row">
+      <span class="row-name">Alpha Scribe Protocol — session memory across agents</span>
+      <span class="row-status dev">IN DEVELOPMENT</span>
+    </div>
+    <div class="row">
+      <span class="row-name">KODI New Protocol (today's build — being tested in 600_SMSF vault)</span>
+      <span class="row-status pending">BUILDING NOW</span>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<section class="section">
+  <div class="section-label">The vaults</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">1000_Acorn-Canopy</div>
+      <div class="card-sub">Main vault — the primary home</div>
+      <div class="card-body">University Stack (0950), Tenancy (0300), SMSF Lab (0600), Legacy Care (0600), Medical (00_CREED-PRIVATE), Rocky Point Ledger (0200). All dashboards copied here.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">600_SMSF_Sentinel_Advisory</div>
+      <div class="card-sub">Financial compliance vault — active test bed</div>
+      <div class="card-body">FY2025 archived data, crypto exchanges, brokerage records. v2.5 protocol archived in 03_ARCHIVE. KODI's new protocol being tested here now.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">00_CREED-PRIVATE-MEDICAL-TEST-VAULT</div>
+      <div class="card-sub">Maya's medical records — sovereign private</div>
+      <div class="card-body">6-table medication audit, care plan, verification provenance. Three Laws enforced. Provenance scoped to this vault only.</div>
+    </div>
+    <div class="card">
+      <div class="card-head">Grove Canopy Hub — Firebase</div>
+      <div class="card-sub">Public face of the system</div>
+      <div class="card-body">Live at rad-tiro-mastery-bae23.web.app — 4-layer accordion: Lead / Learning & Legacy / Protected Vault / Community Around You. Gemini panel wired inside Layer 01.</div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<section class="section">
+  <div class="section-label">The four layers — public architecture</div>
+  <div class="grid-2">
+    <div class="card" style="border-left:3px solid var(--teal);">
+      <div class="card-head">Layer 01 — Lead Your Life</div>
+      <div class="card-sub">Open / hero by default</div>
+      <div class="card-body">Smart Meals, Legacy Care, Grove Master. Gemini Insight Engine embedded here. The accessible front door.</div>
+    </div>
+    <div class="card" style="border-left:3px solid rgba(126,207,200,0.4);">
+      <div class="card-head">Layer 02 — Learning &amp; Legacy</div>
+      <div class="card-sub">Collapsed — click to expand</div>
+      <div class="card-body">University Stack, 38+ nodes. HLTENN057 diabetes full set. Traction evidence for XPRIZE.</div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--amber);">
+      <div class="card-head">Layer 03 — Protected Vault</div>
+      <div class="card-sub">Amber — sealed, visible but locked</div>
+      <div class="card-body">Medical, SMSF, Tenancy. Lock modal reads: "This data lives with you." Sovereignty thesis made visible.</div>
+    </div>
+    <div class="card" style="border-left:3px solid rgba(139,138,160,0.4);">
+      <div class="card-head">Layer 04 — Community Around You</div>
+      <div class="card-sub">Coming — the Relating layer</div>
+      <div class="card-body">Bonding (inner ring, family) + Relating (outer ring, community). Not yet built. The fourth pillar of a sovereign life.</div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<section class="section">
+  <div class="section-label">Road to the USA — XPRIZE progress</div>
+  <div class="xprize-wrap">
+    <div class="xprize-head">
+      <div>
+        <div class="xprize-title">XPRIZE — Education &amp; Human Potential</div>
+        <div class="xprize-sub">Deadline: August 17 2026 &nbsp;·&nbsp; Submission: Grove sovereignty thesis</div>
+      </div>
+      <div class="xprize-prize">
+        <div class="xprize-prize-num">$2M</div>
+        <div class="xprize-prize-label">prize pool</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="days-left">68</div>
+        <div class="stat-label">days remaining</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">11,347</div>
+        <div class="stat-label">real interactions logged</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">38+</div>
+        <div class="stat-label">university nodes built</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">7/13</div>
+        <div class="stat-label">submission criteria met</div>
+      </div>
+    </div>
+
+    <div class="route-section">
+      <div class="route-label-row">
+        <span>Sydney — you are here</span>
+        <span style="color:var(--amber)">54% of submission criteria complete</span>
+        <span>San Francisco — XPRIZE</span>
+      </div>
+      <div class="route-bar">
+        <div class="route-fill" style="width:54%"></div>
+        <div class="route-you" style="left:54%"></div>
+      </div>
+      <div class="route-cities">
+        <span>Sydney</span>
+        <span>12,074 km total &nbsp;·&nbsp; ~6,520 km covered &nbsp;·&nbsp; ~5,554 km to go</span>
+        <span>San Francisco</span>
+      </div>
+    </div>
+
+    <div style="font-size:13px;color:var(--muted);margin-bottom:0.75rem;font-weight:500;">What's done ✓ &nbsp;&nbsp; What's still needed →</div>
+    <div class="criteria-grid">
+      <div class="criteria-item crit-done">
+        <span class="crit-icon" style="color:var(--green)">✓</span>
+        <span class="crit-text">Live demo URL (Firebase deployed)</span>
+      </div>
+      <div class="criteria-item crit-open">
+        <span class="crit-icon" style="color:var(--amber)">→</span>
+        <span class="crit-text">GitHub repo (required for submission)</span>
+      </div>
+      <div class="criteria-item crit-done">
+        <span class="crit-icon" style="color:var(--green)">✓</span>
+        <span class="crit-text">Gemini API wired — AI-native operations</span>
+      </div>
+      <div class="criteria-item crit-open">
+        <span class="crit-icon" style="color:var(--amber)">→</span>
+        <span class="crit-text">XPRIZE project description (honest draft)</span>
+      </div>
+      <div class="criteria-item crit-done">
+        <span class="crit-icon" style="color:var(--green)">✓</span>
+        <span class="crit-text">11,347 real interactions — proven traction</span>
+      </div>
+      <div class="criteria-item crit-open">
+        <span class="crit-icon" style="color:var(--amber)">→</span>
+        <span class="crit-text">60-second pitch video (script written)</span>
+      </div>
+      <div class="criteria-item crit-done">
+        <span class="crit-icon" style="color:var(--green)">✓</span>
+        <span class="crit-text">4-layer public architecture live</span>
+      </div>
+      <div class="criteria-item crit-open">
+        <span class="crit-icon" style="color:var(--amber)">→</span>
+        <span class="crit-text">Revenue path — aged care B2B pilot ($8–15k)</span>
+      </div>
+      <div class="criteria-item crit-done">
+        <span class="crit-icon" style="color:var(--green)">✓</span>
+        <span class="crit-text">XPRIZE ensemble brief written</span>
+      </div>
+      <div class="criteria-item crit-open">
+        <span class="crit-icon" style="color:var(--amber)">→</span>
+        <span class="crit-text">Sensitive dashboards pulled from public</span>
+      </div>
+      <div class="criteria-item crit-done">
+        <span class="crit-icon" style="color:var(--green)">✓</span>
+        <span class="crit-text">Sovereignty thesis framed as the pitch</span>
+      </div>
+      <div class="criteria-item crit-open">
+        <span class="crit-icon" style="color:var(--amber)">→</span>
+        <span class="crit-text">Front page refined &amp; deployed to Firebase</span>
+      </div>
+      <div class="criteria-item crit-done">
+        <span class="crit-icon" style="color:var(--green)">✓</span>
+        <span class="crit-text">University Stack — 38+ nodes, real learning</span>
+      </div>
+      <div class="criteria-item crit-open" style="background:rgba(232,168,76,0.06);border:0.5px solid rgba(232,168,76,0.2);">
+        <span class="crit-icon" style="color:var(--amber)">★</span>
+        <span class="crit-text" style="color:var(--amber)">One paying user before Aug 17 — fastest win</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="footer">
+  <div class="footer-creed">"Grove is building sovereign local memory that can carry any regulated, sensitive use case — psilocybin proved it could."</div>
+  <div id="footer-date"></div>
+</div>
+
+<script>
+  const now = new Date();
+  const deadline = new Date('2026-08-17');
+  const today = new Date(now.toDateString());
+  const msLeft = deadline - today;
+  const daysLeft = Math.ceil(msLeft / (1000 * 60 * 60 * 24));
+
+  document.getElementById('days-left').textContent = daysLeft > 0 ? daysLeft : 0;
+
+  const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  const ds = now.toLocaleDateString('en-AU', opts);
+  document.getElementById('stamp').textContent = 'Session map — ' + ds;
+  document.getElementById('footer-date').textContent = ds;
+</script>
+
+</body>
+</html>

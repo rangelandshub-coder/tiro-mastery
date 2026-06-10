@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UCC Sovereign — Home Signature</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: #13131f;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@page { size: A4 landscape; margin: 8mm; }
+@media print {
+  body { padding: 10px; }
+  .card { break-inside: avoid; }
+  .sovereign-road { break-inside: avoid; }
+}
+
+:root {
+  --bg-primary:    #13131f;
+  --bg-secondary:  #1a1a2e;
+  --bg-card:       #1e2140;
+  --bg-card-hover: #252850;
+  --text-primary:  #e4e4f0;
+  --text-secondary:#9090a8;
+  --accent:        #7a9db5;
+  --accent2:       #a8c4d8;
+  --accent-rgb:    122,157,181;
+  --green:         #4cbb7f;
+  --green-bg:      rgba(76,187,127,0.12);
+  --yellow:        #f0c040;
+  --yellow-bg:     rgba(240,192,64,0.12);
+  --red:           #e05c5c;
+  --red-bg:        rgba(224,92,92,0.12);
+  --steel:         #7a9db5;
+  --steel-bg:      rgba(122,157,181,0.10);
+  --border:        rgba(255,255,255,0.07);
+  --shadow:        0 4px 24px rgba(0,0,0,0.5);
+  --radius:        12px;
+  --font:          'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.4;
+}
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header-left h1 {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+.header-left .subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+.header-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: var(--font);
+  transition: all 0.18s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn:hover { background: var(--bg-card-hover); border-color: var(--accent); color: var(--accent); }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+
+/* ── INSIGHT BANNER ── */
+.insight-banner {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.insight-item {}
+.insight-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+}
+.insight-text {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+.insight-text em { color: var(--accent2); font-style: normal; font-weight: 600; }
+
+/* ── MAIN GRID ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.card-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 10px 0;
+}
+
+/* ── SECTION ITEMS ── */
+.section-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.section-item:last-child { border-bottom: none; }
+.section-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.section-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+.section-desc {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.section-link {
+  font-size: 0.68rem;
+  color: var(--accent);
+  text-decoration: none;
+  margin-top: 3px;
+  display: inline-block;
+}
+.section-link:hover { color: var(--accent2); }
+
+/* ── STATUS BADGE ── */
+.status-badge {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-left: 6px;
+}
+.badge-core    { background: var(--steel-bg); color: var(--steel); border: 1px solid rgba(122,157,181,0.3); }
+.badge-watch   { background: var(--yellow-bg); color: var(--yellow); }
+.badge-anchor  { background: var(--green-bg); color: var(--green); }
+.badge-risk    { background: var(--red-bg); color: var(--red); }
+
+/* ── METRIC ROW ── */
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 7px;
+  font-size: 0.78rem;
+}
+.metric-label { color: var(--text-secondary); }
+.metric-value { font-weight: 700; }
+.mv-steel  { color: var(--steel); }
+.mv-green  { color: var(--green); }
+.mv-yellow { color: var(--yellow); }
+.mv-red    { color: var(--red); }
+.mv-muted  { color: var(--text-secondary); }
+
+/* ── MESSENGER GRID ── */
+.messenger-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.messenger-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  text-decoration: none;
+  transition: all 0.18s;
+  display: block;
+}
+.messenger-card:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+.messenger-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent2);
+  margin-bottom: 5px;
+}
+.messenger-author {
+  font-size: 0.68rem;
+  color: var(--accent);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.messenger-desc {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ── SOVEREIGN ROAD ── */
+.sovereign-road {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-top: 14px;
+}
+.road-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.road-title { font-size: 0.88rem; font-weight: 700; color: var(--accent); }
+.road-subtitle { font-size: 0.72rem; color: var(--text-secondary); flex: 1; }
+.road-reset {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.15s;
+}
+.road-reset:hover { border-color: var(--accent); color: var(--accent); }
+.road-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+.road-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.road-step:hover { border-color: rgba(122,157,181,0.4); background: var(--bg-card-hover); }
+.road-step.active { border-color: var(--accent); background: rgba(var(--accent-rgb),0.07); }
+.road-step.complete { opacity: 0.5; cursor: default; }
+.road-step.complete:hover { border-color: var(--border); background: var(--bg-card); }
+.road-step.locked { opacity: 0.35; cursor: pointer; }
+.step-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.step-name { font-size: 0.78rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+.road-step.complete .step-name { text-decoration: line-through; color: var(--text-secondary); }
+.step-desc { font-size: 0.68rem; color: var(--text-secondary); line-height: 1.4; }
+
+/* ── FOOTER ── */
+.footer {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .messenger-grid { grid-template-columns: 1fr; }
+  .insight-banner { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  body { padding: 12px; }
+  .header { flex-direction: column; }
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>⚖️ UCC Sovereign — Home Signature</h1>
+    <div class="subtitle">Forward-Defence Research &nbsp;·&nbsp; Asset Sovereignty &nbsp;·&nbsp; <span id="current-date"></span></div>
+  </div>
+  <div class="header-right">
+    <a class="btn" href="obsidian://open?vault=001_UCC_Section_8_Sovereign&file=01_Part_1_General/§ 8-503. PROPERTY INTEREST OF ENTITLEMENT HOLDER." target="_blank">§ 8-503</a>
+    <a class="btn" href="obsidian://open?vault=001_UCC_Section_8_Sovereign&file=01_Part_1_General/§ 8-511. PRIORITY AMONG SECURITY INTERESTS AND ENTITLEMENT HOLDERS." target="_blank">§ 8-511</a>
+    <button class="btn" onclick="window.print()">📄 Export</button>
+  </div>
+</div>
+
+<!-- CORE INSIGHT BANNER -->
+<div class="section-label">The Core Tension — What This Research Is About</div>
+<div class="insight-banner">
+  <div class="insight-item">
+    <div class="insight-label">§ 8-503 says</div>
+    <div class="insight-text">"A financial asset held by a securities intermediary is <em>held for the entitlement holder</em> — the beneficial owner has a property interest."</div>
+  </div>
+  <div class="insight-item">
+    <div class="insight-label">§ 8-511 reverses it</div>
+    <div class="insight-text">"A creditor with <em>control</em> takes priority over the entitlement holder."<br>
+    <span style="font-size:0.72rem;color:var(--text-secondary);margin-top:6px;display:block;">You own it — until someone with control says otherwise.</span></div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main-grid">
+
+  <!-- LEFT: KEY SECTIONS -->
+  <div style="display:flex;flex-direction:column;gap:14px;">
+
+    <div class="card">
+      <div class="card-title">Critical UCC Section 8 — Sections to Know</div>
+
+      <div class="section-item">
+        <div class="section-icon">🔑</div>
+        <div>
+          <div class="section-name">§ 8-102 Definitions <span class="status-badge badge-core">Foundation</span></div>
+          <div class="section-desc">Financial asset, entitlement holder, securities intermediary, entitlement order. These definitions determine who owns what.</div>
+          <a class="section-link" href="obsidian://open?vault=001_UCC_Section_8_Sovereign&file=01_Part_1_General/§ 8-102. DEFINITIONS." target="_blank">→ Open section</a>
+        </div>
+      </div>
+
+      <div class="section-item">
+        <div class="section-icon">🔑</div>
+        <div>
+          <div class="section-name">§ 8-106 Control <span class="status-badge badge-risk">Key Risk</span></div>
+          <div class="section-desc">Defines "control" — the concept that overrides ownership. A creditor who has control can take assets over the entitlement holder's claim.</div>
+          <a class="section-link" href="obsidian://open?vault=001_UCC_Section_8_Sovereign&file=01_Part_1_General/§ 8-106. CONTROL." target="_blank">→ Open section</a>
+        </div>
+      </div>
+
+      <div class="section-item">
+        <div class="section-icon">⚠️</div>
+        <div>
+          <div class="section-name">§ 8-503 Property Interest <span class="status-badge badge-core">Core</span></div>
+          <div class="section-desc">States the entitlement holder has a property interest. The baseline protection — read against §8-511.</div>
+        </div>
+      </div>
+
+      <div class="section-item">
+        <div class="section-icon">⚠️</div>
+        <div>
+          <div class="section-name">§ 8-511 Priority <span class="status-badge badge-risk">Reversal</span></div>
+          <div class="section-desc">A secured creditor with "control" takes priority over the entitlement holder. This is the mechanism The Great Taking describes.</div>
+        </div>
+      </div>
+
+      <div class="section-item">
+        <div class="section-icon">🇦🇺</div>
+        <div>
+          <div class="section-name">Australia — PPSA Bridge <span class="status-badge badge-watch">Research</span></div>
+          <div class="section-desc">Personal Property Securities Act 2009. Australian equivalent of UCC Article 8/9 mechanics for secured interests over personal property including financial assets.</div>
+          <a class="section-link" href="obsidian://open?vault=001_UCC_Section_8_Sovereign&file=LEGAL__Australia-PPSA-and-Property-Taking-Mechanics" target="_blank">→ Open analysis</a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- RIGHT: STATUS + SMSF CONNECTION -->
+  <div style="display:flex;flex-direction:column;gap:14px;">
+
+    <div class="card">
+      <div class="card-title">Research Status</div>
+      <div class="metric-row">
+        <span class="metric-label">UCC §8 sections mapped</span>
+        <span class="metric-value mv-steel">All 6 parts</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Reference texts</span>
+        <span class="metric-value mv-steel">3 PDFs indexed</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Messenger files</span>
+        <span class="metric-value mv-steel">3 created</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">PPSA (Australia)</span>
+        <span class="metric-value mv-yellow">Analysis in progress</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">SMSF exposure mapped</span>
+        <span class="metric-value mv-yellow">Partial — continue</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Syvva interpretation</span>
+        <span class="metric-value mv-green">In _Quarantine folder</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">SMSF Connection — 600 Vault</div>
+      <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.7;">
+        <strong style="color:var(--red)">⚠ US NASDAQ stocks:</strong> Held via intermediary chain — SMSF → broker → DTCC → NASDAQ. SMSF is entitlement holder only, not registered owner. §8-511 applies.<br>
+        <strong style="color:var(--text-primary)">In a broker insolvency:</strong> Creditor with "control" in the chain has priority over the SMSF's claim.<br>
+        <strong style="color:var(--text-primary)">Protective action:</strong> Direct holding where possible — registered owner = true owner. Assess each asset class.<br>
+        <strong style="color:var(--text-primary)">FY2026 deadline:</strong> 30 June 2026
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MESSENGER TEXTS -->
+<div class="section-label">Ancestor Texts — The Research Foundation</div>
+<div class="messenger-grid">
+  <a class="messenger-card" href="obsidian://open?vault=001_UCC_Section_8_Sovereign&file=Legal_Research_Interpretation/MESSENGER__The-Great-Taking-Webb__2026-04-01__01J9K8P2Q3R4S5T6__a4f2b" target="_blank">
+    <div class="messenger-title">The Great Taking</div>
+    <div class="messenger-author">David Rogers Webb</div>
+    <div class="messenger-desc">Core thesis: through UCC Article 8 mechanics, securities held in custodial accounts are not truly owned by the investor. Creditors with "control" have priority in a systemic collapse.</div>
+  </a>
+  <a class="messenger-card" href="obsidian://open?vault=001_UCC_Section_8_Sovereign&file=Legal_Research_Interpretation/MESSENGER__Creature-From-Jekyll-Island-Griffin__2026-04-01__01J9K8P2Q3R4S5U7__c7e3d" target="_blank">
+    <div class="messenger-title">Creature from Jekyll Island</div>
+    <div class="messenger-author">G. Edward Griffin</div>
+    <div class="messenger-desc">Origins and mechanics of the Federal Reserve system. Context for understanding institutional money creation, fractional reserve banking, and how the system is structurally designed.</div>
+  </a>
+  <a class="messenger-card" href="obsidian://open?vault=001_UCC_Section_8_Sovereign&file=Legal_Research_Interpretation/MESSENGER__The-Chasm-Griffin-Slice__2026-04-01__01J9K8P2Q3R4S5V8__b8f1a" target="_blank">
+    <div class="messenger-title">The Chasm</div>
+    <div class="messenger-author">Griffin — Slice</div>
+    <div class="messenger-desc">The gap between the financial system as explained to the public and how it actually operates. Bridges from Jekyll Island to present-day asset protection implications.</div>
+  </a>
+</div>
+
+<!-- SOVEREIGN ROAD -->
+<div class="sovereign-road">
+  <div class="road-header">
+    <span class="road-title">◈ Sovereign Road</span>
+    <span class="road-subtitle">Know the rules. Own what you own.</span>
+    <button class="road-reset" onclick="resetRoad()">↺ New session</button>
+  </div>
+  <div class="road-steps" id="roadSteps"></div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  UCC Sovereign — Home Signature &nbsp;·&nbsp;
+  Forward-defence research, not paranoia &nbsp;·&nbsp;
+  Human gate at every step &nbsp;·&nbsp;
+  Built by Claudie · Steward: Gregg
+</div>
+
+<script>
+// ── DATE ──
+const now = new Date();
+document.getElementById('current-date').textContent =
+  now.toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+// ── SOVEREIGN ROAD ──
+const VAULT_ID = 'ucc_001';
+const ROAD_STEPS = [
+  { icon: '🔒', name: 'Privacy Audit',       desc: 'Confirm research materials and financial details are protected' },
+  { icon: '📚', name: 'Research Focus',       desc: 'What are we studying today? Which section, text, or question?' },
+  { icon: '⚖️',  name: 'Section Review',      desc: 'Read or cross-reference the relevant UCC section — §8-503 vs §8-511?' },
+  { icon: '🇦🇺', name: 'Australia Bridge',    desc: 'How does PPSA map to today\'s research? Australian context check.' },
+  { icon: '💼', name: 'SMSF Connection',      desc: 'What does today\'s insight mean for our SMSF exposure?' },
+  { icon: '📝', name: 'Record Insight',       desc: 'Log what was learned — create or update a file in the vault' },
+  { icon: '→',  name: 'Next Question',        desc: 'What is the next thing to understand? Write it down before closing.' }
+];
+
+function getRoadKey() {
+  return 'sovereign_road_' + VAULT_ID + '_' + new Date().toISOString().slice(0, 10);
+}
+function getState() {
+  const s = localStorage.getItem(getRoadKey());
+  return s ? JSON.parse(s) : ROAD_STEPS.map(() => false);
+}
+function saveState(s) { localStorage.setItem(getRoadKey(), JSON.stringify(s)); }
+function renderRoad() {
+  const state = getState();
+  const c = document.getElementById('roadSteps');
+  c.innerHTML = '';
+  ROAD_STEPS.forEach((step, i) => {
+    const done   = state[i];
+    const active = !done && (i === 0 || state[i - 1]);
+    const d = document.createElement('div');
+    d.className = 'road-step ' + (done ? 'complete' : active ? 'active' : 'locked');
+    if (!done) d.onclick = () => {
+      const s = getState(); s[i] = true; saveState(s); renderRoad();
+    };
+    d.innerHTML = `
+      <span class="step-icon">${done ? '✓' : active ? step.icon : '·'}</span>
+      <div class="step-body">
+        <div class="step-name">${step.name}</div>
+        <div class="step-desc">${step.desc}</div>
+      </div>
+    `;
+    c.appendChild(d);
+  });
+}
+function resetRoad() { localStorage.removeItem(getRoadKey()); renderRoad(); }
+renderRoad();
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 🛡️ SOUL-LOCKED SECURITY RULES (v2.0)
+    // Authority: CREED.md
+    
+    function isOwner() {
+      return request.auth != null && request.auth.token.role == 'owner';
+    }
+
+    function isHeir() {
+      return request.auth != null && request.auth.token.role == 'heir';
+    }
+
+    // 🛡️ Phase-2 Authenticity Checks
+    function isSignedAgent() {
+      return request.resource.data.agent_id is string
+        && request.resource.data.signature is string
+        && request.resource.data.caboose.hash is string
+        && request.resource.data.caboose.previous_hash is string;
+    }
+
+    function hasPhase2Metadata() {
+      return request.resource.data.evidence_density is number
+        && request.resource.data.novelty_score is number
+        && request.resource.data.cross_frame_consistency in ["consistent", "inconsistent"]
+        && request.resource.data.trust_state_snapshot is map
+        && !(isNeverEvent());
+    }
+
+    // Never-events: hard deny for any write that tries to mark a never-event as allowed
+    function isNeverEvent() {
+      return request.resource.data.never_event == true;
+    }
+
+    function isGregg() {
+      // In a real environment, you'd match by user UID or email claim
+      // This is a placeholder for development
+      return request.auth != null && request.auth.token.email == "GREGG_EMAIL_PLACEHOLDER";
+    }
+
+    // System logs (Grove)
+    match /grove/logs/{docId} {
+      allow read: if request.auth != null;
+
+      allow create: if isSignedAgent() && hasPhase2Metadata();
+
+      allow update, delete: if false; // logs are append-only
+    }
+
+    // Registry (agents, manifests)
+    match /grove/registry/{document=**} {
+      allow read: if request.auth != null;
+      allow write: if isGregg(); // only Gregg can change registry
+    }
+
+    // Phase-2 configs (thresholds, flags)
+    match /grove/phase_2/{document=**} {
+      allow read: if request.auth != null;
+      allow write: if isGregg();
+    }
+    
+    // 📔 Sovereign Notes (Month 4 Core)
+    match /sovereign_notes/{noteId} {
+      allow read: if isOwner() || (isHeir() && resource.data.metadata.status == "REFINED");
+
+      allow create: if isOwner() && 
+        request.resource.data.node_id is string &&
+        request.resource.data.metadata.status != "ARCHIVED";
+
+      allow update: if isOwner() &&
+        request.resource.data.metadata.updated_at > resource.data.metadata.updated_at;
+
+      allow delete: if false; // Archive instead of delete
+    }
+
+    match /refined_notes/{noteId} {
+      // Legacy support for refined_notes (deprecated in Phase 2)
+      allow read: if isOwner() || (isHeir() && resource.data.is_sovereign == true);
+      allow write: if isOwner();
+    }
+
+    // 🛡️ GLOBAL LOCK: Prevent any other accidental discovery
+    match /{document=**} {
+      allow read, write: if false; 
+    }
+  }
+}

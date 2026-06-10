@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rocky Point Ledger — Command Post</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: #13131f;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@page { size: A4 landscape; margin: 8mm; }
+@media print {
+  body { padding: 10px; }
+  .card { break-inside: avoid; }
+  .sovereign-road { break-inside: avoid; }
+}
+
+:root {
+  --bg-primary:    #13131f;
+  --bg-secondary:  #1a1a2e;
+  --bg-card:       #1e2140;
+  --bg-card-hover: #252850;
+  --text-primary:  #e4e4f0;
+  --text-secondary:#9090a8;
+  --accent:        #c4882a;
+  --accent2:       #e8c87a;
+  --accent-rgb:    196,136,42;
+  --green:         #4cbb7f;
+  --green-bg:      rgba(76,187,127,0.12);
+  --yellow:        #f0c040;
+  --yellow-bg:     rgba(240,192,64,0.12);
+  --red:           #e05c5c;
+  --red-bg:        rgba(224,92,92,0.12);
+  --amber:         #c4882a;
+  --amber-bg:      rgba(196,136,42,0.12);
+  --border:        rgba(255,255,255,0.07);
+  --shadow:        0 4px 24px rgba(0,0,0,0.5);
+  --radius:        12px;
+  --font:          'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.4;
+}
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header-left h1 {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+.header-left .subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+.header-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: var(--font);
+  transition: all 0.18s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn:hover { background: var(--bg-card-hover); border-color: var(--accent); color: var(--accent); }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+
+/* ── REGULATORY CLOCK ── */
+.reg-clock {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.clock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.clock-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.clock-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+.clock-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.clock-item {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  text-align: center;
+  position: relative;
+}
+.clock-item.urgent {
+  border-color: rgba(224,92,92,0.5);
+  background: rgba(224,92,92,0.06);
+}
+.clock-item.warning {
+  border-color: rgba(240,192,64,0.4);
+  background: rgba(240,192,64,0.05);
+}
+.clock-item.safe {
+  border-color: rgba(76,187,127,0.3);
+  background: rgba(76,187,127,0.04);
+}
+.clock-days {
+  font-size: 2.8rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.clock-item.urgent  .clock-days { color: var(--red); }
+.clock-item.warning .clock-days { color: var(--yellow); }
+.clock-item.safe    .clock-days { color: var(--green); }
+.clock-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-secondary);
+  margin-bottom: 3px;
+}
+.clock-date {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.clock-rule {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+.clock-status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.status-overdue  { background: var(--red-bg);    color: var(--red); }
+.status-due      { background: var(--red-bg);    color: var(--red); }
+.status-watch    { background: var(--yellow-bg); color: var(--yellow); }
+.status-safe     { background: var(--green-bg);  color: var(--green); }
+.status-frozen   { background: rgba(144,144,168,0.12); color: var(--text-secondary); }
+
+/* ── CASE GRID ── */
+.case-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.card-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.case-id {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+  font-family: monospace;
+}
+.case-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.case-meta {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.case-meta strong { color: var(--text-primary); }
+.phase-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+.phase-active  { background: var(--amber-bg);  color: var(--amber); border: 1px solid rgba(196,136,42,0.3); }
+.phase-frozen  { background: rgba(144,144,168,0.10); color: var(--text-secondary); border: 1px solid var(--border); }
+.phase-watch   { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(240,192,64,0.3); }
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+
+/* ── ROW METRICS ── */
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+}
+.metric-label { color: var(--text-secondary); }
+.metric-value { font-weight: 700; }
+.mv-red    { color: var(--red); }
+.mv-yellow { color: var(--yellow); }
+.mv-green  { color: var(--green); }
+.mv-amber  { color: var(--amber); }
+.mv-muted  { color: var(--text-secondary); }
+
+/* ── CONTACTS ── */
+.contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.contact-item:last-child { border-bottom: none; }
+.contact-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.contact-label { font-size: 0.65rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.7px; }
+.contact-value { color: var(--text-primary); font-weight: 600; word-break: break-all; }
+
+/* ── AGENT ROW ── */
+.agent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.agent-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.78rem;
+}
+.agent-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+.agent-role {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ── SOVEREIGN ROAD ── */
+.sovereign-road {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-top: 14px;
+}
+.road-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.road-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.road-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  flex: 1;
+}
+.road-reset {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.15s;
+}
+.road-reset:hover { border-color: var(--accent); color: var(--accent); }
+.road-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+.road-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.road-step:hover { border-color: rgba(196,136,42,0.4); background: var(--bg-card-hover); }
+.road-step.active {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.07);
+}
+.road-step.complete {
+  opacity: 0.5;
+  cursor: default;
+}
+.road-step.complete:hover { border-color: var(--border); background: var(--bg-card); }
+.road-step.locked { opacity: 0.35; cursor: pointer; }
+.step-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.step-body {}
+.step-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+.road-step.complete .step-name { text-decoration: line-through; color: var(--text-secondary); }
+.step-desc {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ── FOOTER ── */
+.footer {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .clock-grid { grid-template-columns: 1fr; }
+  .case-grid  { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  body { padding: 12px; }
+  .header { flex-direction: column; }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>⚖️ Rocky Point Ledger</h1>
+    <div class="subtitle">Institutional Navigation — Command Post &nbsp;·&nbsp; <span id="current-date"></span></div>
+  </div>
+  <div class="header-right">
+    <a class="btn" href="obsidian://open?vault=200_Rocky_Point_Ledg-r&file=TPC-QLD-2026-001" target="_blank">📁 TPC-QLD-2026-001</a>
+    <a class="btn" href="obsidian://open?vault=200_Rocky_Point_Ledg-r&file=Evergreen-motor-accident/KODI__Evergreen-Total-Manifest__2026-04-09__kwmt1" target="_blank">📋 KODI Manifest</a>
+    <button class="btn" onclick="window.print()">📄 Export</button>
+  </div>
+</div>
+
+<!-- REGULATORY CLOCK -->
+<div class="section-label">Regulatory Clock — RG271 Deadlines</div>
+<div class="reg-clock">
+  <div class="clock-header">
+    <div>
+      <div class="clock-title">⏱ Evergreen — TPC-QLD-2026-001</div>
+      <div class="clock-subtitle">Letter deployed Apr 9 · Auto & General / Budget Direct · Authorised rep: Clara</div>
+    </div>
+    <div style="font-size:0.72rem;color:var(--text-secondary)">Updated: <span id="clock-updated"></span></div>
+  </div>
+  <div class="clock-grid" id="clock-grid"><!-- rendered by JS --></div>
+</div>
+
+<!-- CASE GRID -->
+<div class="section-label">Active Cases</div>
+<div class="case-grid">
+
+  <!-- EVERGREEN -->
+  <div class="card">
+    <div class="card-title">Primary — Motor Claim</div>
+    <div class="case-id">TPC-QLD-2026-001</div>
+    <div class="case-name">Evergreen — Third-Party Motor Claim</div>
+    <span class="phase-badge phase-watch">● Phase 1 Success — Repair Confirmed</span>
+    <div class="case-meta">
+      <strong>Claimant:</strong> Mrs. Evergreen (83) — Authorised rep: Clara<br>
+      <strong>Insurer:</strong> Auto & General / Budget Direct<br>
+      <strong>Framework:</strong> RG271 · GICOP 17/60/86 · ASIC enforcement 2026<br>
+      <strong>P1 deployed:</strong> 9 April 2026<br>
+      <strong>Outcome:</strong> Insurer responded within one working day — commercial decision to repair, no contest<br>
+      <strong>Confirmed:</strong> Verbally ~22 Apr via Mrs. Evergreen · Repair arranged · No further demands
+    </div>
+    <hr class="divider">
+    <div class="metric-row">
+      <span class="metric-label">Insurer Response</span>
+      <span class="metric-value mv-green">Repair agreed — verbal ~22 Apr</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Written Confirmation</span>
+      <span class="metric-value mv-muted">Verbal only — working basis</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">IDR Deadline (backstop)</span>
+      <span class="metric-value mv-yellow">17 May 2026</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">AFCA Escalation Available</span>
+      <span class="metric-value mv-amber">20 May 2026</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Evidence items logged</span>
+      <span class="metric-value mv-amber">~107 (NotebookLM)</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">KODI files built</span>
+      <span class="metric-value mv-amber">~50</span>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div style="display:flex;flex-direction:column;gap:14px;">
+
+    <!-- CONTACTS -->
+    <div class="card">
+      <div class="card-title">Monitored Contacts</div>
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div>
+          <div class="contact-label">Insurer — Primary</div>
+          <div class="contact-value">customercare@autogeneral.com.au</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div>
+          <div class="contact-label">Insurer — Supplier</div>
+          <div class="contact-value">supplieradmin.motor@autogeneral.com.au</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label">AFCA</div>
+          <div class="contact-value">1800 931 678</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KELLOGGS -->
+    <div class="card">
+      <div class="card-title">Secondary — Foreign Matter</div>
+      <div class="case-name" style="font-size:0.88rem">Kelloggs — Foreign Matter Claim</div>
+      <span class="phase-badge phase-frozen">✓ Closed — Standard Bye-Bye</span>
+      <div class="case-meta">
+        <strong>Ref:</strong> 05933978 AU<br>
+        <strong>13 Apr:</strong> Kelloggs attributed item to "food lump — food dust accumulation from processing equipment." Sent reply-paid envelope to collect sample. Promised digital voucher.<br>
+        <strong>20 Apr:</strong> $10 Coles e-gift card delivered. Case closed on their terms.<br>
+        <strong>Note:</strong> Standard consumer affairs response — token compensation, evidence retrieved. Practice case: learning logged.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- AGENT CONTRIBUTIONS -->
+<div class="section-label">Agent Contributions — This Case</div>
+<div class="agent-grid">
+  <div class="agent-card">
+    <div class="agent-name">🤖 KODI</div>
+    <div class="agent-role">~50 files built. Running record throughout. Manifest: KODI__Evergreen-Total-Manifest.</div>
+  </div>
+  <div class="agent-card">
+    <div class="agent-name">📓 NotebookLM+</div>
+    <div class="agent-role">107 sources loaded. Deep research synthesis. Manual courier model.</div>
+  </div>
+  <div class="agent-card">
+    <div class="agent-name">🔊 Alpha Scribe</div>
+    <div class="agent-role">Obligations table. Letter critique. Call log CSV structure.</div>
+  </div>
+  <div class="agent-card">
+    <div class="agent-name">⚡ Lockie</div>
+    <div class="agent-role">Sentinel. Escalation checklist. Systemic leverage update. Formal RG271 email.</div>
+  </div>
+  <div class="agent-card">
+    <div class="agent-name">☄️ Comet</div>
+    <div class="agent-role">Standards map. Third-party vulnerable claimant framework.</div>
+  </div>
+  <div class="agent-card">
+    <div class="agent-name">🔭 Sonar</div>
+    <div class="agent-role">ASIC 2026 leverage. Auto & General enforcement context.</div>
+  </div>
+</div>
+
+<!-- SOVEREIGN ROAD -->
+<div class="sovereign-road">
+  <div class="road-header">
+    <span class="road-title">◈ Sovereign Road</span>
+    <span class="road-subtitle">Walk the steps. Hold the line.</span>
+    <button class="road-reset" onclick="resetRoad()">↺ New session</button>
+  </div>
+  <div class="road-steps" id="roadSteps"></div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Rocky Point Ledger — Command Post &nbsp;·&nbsp;
+  Institutional navigation, not litigation &nbsp;·&nbsp;
+  Human gate at every step &nbsp;·&nbsp;
+  Built by Claudie · Sentinel: Lockie
+</div>
+
+<script>
+// ── DATE ──────────────────────────────────────────────────────────────
+const now = new Date();
+document.getElementById('current-date').textContent =
+  now.toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+document.getElementById('clock-updated').textContent =
+  now.toLocaleTimeString('en-AU', { hour:'2-digit', minute:'2-digit' });
+
+// ── REGULATORY CLOCK ──────────────────────────────────────────────────
+const DEADLINES = [
+  {
+    label:  '24hr Acknowledgement',
+    date:   '2026-04-10',
+    rule:   'RG 271 — must acknowledge within 24 hours of complaint',
+    urgent: true
+  },
+  {
+    label:  'IDR Response Deadline',
+    date:   '2026-05-17',
+    rule:   'RG 271 — 30 calendar days from complaint (max)',
+    urgent: false
+  },
+  {
+    label:  'AFCA Escalation Available',
+    date:   '2026-05-20',
+    rule:   'AFCA — escalate if IDR not resolved by May 17',
+    urgent: false
+  }
+];
+
+function daysBetween(dateStr) {
+  const target = new Date(dateStr);
+  target.setHours(23, 59, 59);
+  const today  = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+}
+
+function formatDeadlineDate(dateStr) {
+  return new Date(dateStr).toLocaleDateString('en-AU', {
+    day: 'numeric', month: 'long', year: 'numeric'
+  });
+}
+
+function clockClass(days, isFirst) {
+  if (days <= 0)  return 'urgent';
+  if (days <= 5)  return 'urgent';
+  if (days <= 21) return 'warning';
+  return 'safe';
+}
+
+function statusBadge(days, isFirst) {
+  if (days < 0)  return '<span class="clock-status status-overdue">Overdue</span>';
+  if (days === 0 && isFirst) return '<span class="clock-status status-due">Due today</span>';
+  if (days <= 5)  return '<span class="clock-status status-watch">Urgent</span>';
+  if (days <= 21) return '<span class="clock-status status-watch">Watch</span>';
+  return '<span class="clock-status status-safe">On track</span>';
+}
+
+const grid = document.getElementById('clock-grid');
+DEADLINES.forEach((d, i) => {
+  const days = daysBetween(d.date);
+  const cls  = clockClass(days, i === 0);
+  const daysDisplay = days < 0 ? Math.abs(days) : days;
+  const daysLabel   = days < 0 ? 'days overdue' : days === 0 ? 'DUE TODAY' : 'days remaining';
+
+  grid.innerHTML += `
+    <div class="clock-item ${cls}">
+      ${statusBadge(days, i === 0)}
+      <div class="clock-label">${d.label}</div>
+      <div class="clock-days">${days === 0 ? '!' : daysDisplay}</div>
+      <div class="clock-date">${daysLabel === 'DUE TODAY' ? '⚠ DUE TODAY' : daysLabel + ' · ' + formatDeadlineDate(d.date)}</div>
+      <div class="clock-rule">${d.rule}</div>
+    </div>
+  `;
+});
+
+// Update ack status in case card
+const ackDays = daysBetween('2026-04-10');
+const ackEl = document.getElementById('ack-status');
+if (ackDays <= 0) {
+  ackEl.textContent = 'DUE TODAY — check inbox';
+  ackEl.className = 'metric-value mv-red';
+} else {
+  ackEl.textContent = 'Pending';
+  ackEl.className = 'metric-value mv-yellow';
+}
+
+// ── SOVEREIGN ROAD ────────────────────────────────────────────────────
+const VAULT_ID = 'rpl_200';
+const ROAD_STEPS = [
+  { icon: '🔒', name: 'Privacy Audit',       desc: 'Confirm Clara & Mrs. Evergreen details protected' },
+  { icon: '📧', name: 'Inbox Check',          desc: 'Check customercare@ and supplieradmin@ for responses' },
+  { icon: '⏱',  name: 'Clock Check',          desc: 'Verify no deadlines breached or approaching today' },
+  { icon: '📋', name: 'Case Status',           desc: 'Review active phase — what happened since last session?' },
+  { icon: '📁', name: 'Evidence Log',          desc: 'Any new calls, emails, or documents to file?' },
+  { icon: '🤖', name: 'Brief Agents',          desc: 'Update KODI manifest / Lockie / Sonar as needed' },
+  { icon: '→',  name: 'Next Action',           desc: 'Confirm what triggers next — ack, escalate, or hold' }
+];
+
+function getRoadKey() {
+  return 'sovereign_road_' + VAULT_ID + '_' + new Date().toISOString().slice(0, 10);
+}
+function getState() {
+  const s = localStorage.getItem(getRoadKey());
+  return s ? JSON.parse(s) : ROAD_STEPS.map(() => false);
+}
+function saveState(s) {
+  localStorage.setItem(getRoadKey(), JSON.stringify(s));
+}
+function renderRoad() {
+  const state = getState();
+  const c = document.getElementById('roadSteps');
+  c.innerHTML = '';
+  ROAD_STEPS.forEach((step, i) => {
+    const done   = state[i];
+    const active = !done && (i === 0 || state[i - 1]);
+    const d = document.createElement('div');
+    d.className = 'road-step ' + (done ? 'complete' : active ? 'active' : 'locked');
+    if (!done) d.onclick = () => {
+      const s = getState(); s[i] = true; saveState(s); renderRoad();
+    };
+    d.innerHTML = `
+      <span class="step-icon">${done ? '✓' : active ? step.icon : '·'}</span>
+      <div class="step-body">
+        <div class="step-name">${step.name}</div>
+        <div class="step-desc">${step.desc}</div>
+      </div>
+    `;
+    c.appendChild(d);
+  });
+}
+function resetRoad() {
+  localStorage.removeItem(getRoadKey());
+  renderRoad();
+}
+renderRoad();
+</script>
+</body>
+</html>
